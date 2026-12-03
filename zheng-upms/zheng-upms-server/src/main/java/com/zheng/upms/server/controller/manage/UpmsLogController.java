@@ -1,7 +1,6 @@
 package com.zheng.upms.server.controller.manage;
 
 import com.zheng.common.base.BaseController;
-import com.zheng.common.util.StringUtil;
 import com.zheng.upms.common.constant.UpmsResult;
 import com.zheng.upms.common.constant.UpmsResultConstant;
 import com.zheng.upms.dao.model.UpmsLog;
@@ -20,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.zheng.common.util.OrderByUtil;
 
 /**
  * 日志controller
@@ -54,7 +54,10 @@ public class UpmsLogController extends BaseController {
             @RequestParam(required = false, value = "order") String order) {
         UpmsLogExample upmsLogExample = new UpmsLogExample();
         if (!StringUtils.isBlank(sort) && !StringUtils.isBlank(order)) {
-            upmsLogExample.setOrderByClause(StringUtil.humpToLine(sort) + " " + order);
+            String orderBy = OrderByUtil.build(sort, order, OrderByUtil.UPMS_LOG);
+            if (orderBy != null) {
+                upmsLogExample.setOrderByClause(orderBy);
+            }
         }
         if (StringUtils.isNotBlank(search)) {
             upmsLogExample.or()

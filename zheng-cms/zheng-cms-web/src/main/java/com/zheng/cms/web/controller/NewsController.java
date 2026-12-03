@@ -5,8 +5,12 @@ import com.zheng.cms.common.constant.CmsResultConstant;
 import com.zheng.cms.dao.model.*;
 import com.zheng.cms.rpc.api.*;
 import com.zheng.common.base.BaseController;
+import com.zheng.common.util.OrderByUtil;
 import com.zheng.common.util.Paginator;
+import com.zheng.common.util.PagingUtil;
+import com.zheng.common.util.PublishedResource;
 import com.zheng.common.util.RequestUtil;
+
 import org.apache.commons.lang.StringUtils;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.slf4j.Logger;
@@ -17,6 +21,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -82,15 +89,19 @@ public class NewsController extends BaseController {
         List<CmsTag> tags = cmsTagService.selectByExample(cmsTagExample);
         model.addAttribute("tags", tags);
         // 该系统文章列表
+        page = PagingUtil.normalizePage(page);
         int rows = 10;
         CmsArticleExample cmsArticleExample = new CmsArticleExample();
         cmsArticleExample.createCriteria()
                 .andStatusEqualTo((byte) 1)
                 .andSystemIdEqualTo(system.getSystemId());
         if (!StringUtils.isBlank(sort) && !StringUtils.isBlank(order)) {
-            cmsArticleExample.setOrderByClause(sort + " " + order);
+            String orderBy = OrderByUtil.build(sort, order, OrderByUtil.CMS_ARTICLE);
+            if (orderBy != null) {
+                cmsArticleExample.setOrderByClause(orderBy);
+            }
         }
-        List<CmsArticle> articles = cmsArticleService.selectByExampleForOffsetPage(cmsArticleExample, (page - 1) * rows, rows);
+        List<CmsArticle> articles = cmsArticleService.selectByExampleForOffsetPage(cmsArticleExample, PagingUtil.offsetForPage(page, rows), rows);
         model.addAttribute("articles", articles);
         // 文章总数
         long total = cmsArticleService.countByExample(cmsArticleExample);
@@ -127,8 +138,9 @@ public class NewsController extends BaseController {
         CmsCategory category = cmsCategoryService.selectFirstByExample(cmsCategoryExample);
         model.addAttribute("category", category);
         // 该类目文章列表
+        page = PagingUtil.normalizePage(page);
         int rows = 10;
-        List<CmsArticle> articles = cmsArticleService.selectCmsArticlesByCategoryId(category.getCategoryId(), (page - 1) * rows, rows);
+        List<CmsArticle> articles = cmsArticleService.selectCmsArticlesByCategoryId(category.getCategoryId(), PagingUtil.offsetForPage(page, rows), rows);
         model.addAttribute("articles", articles);
         // 文章总数
         long total = cmsArticleService.countByCategoryId(category.getCategoryId());
@@ -165,8 +177,9 @@ public class NewsController extends BaseController {
         CmsTag tag = cmsTagService.selectFirstByExample(cmsTagExample);
         model.addAttribute("tag", tag);
         // 该标签文章列表
+        page = PagingUtil.normalizePage(page);
         int rows = 10;
-        List<CmsArticle> articles = cmsArticleService.selectCmsArticlesByTagId(tag.getTagId(), (page - 1) * rows, rows);
+        List<CmsArticle> articles = cmsArticleService.selectCmsArticlesByTagId(tag.getTagId(), PagingUtil.offsetForPage(page, rows), rows);
         model.addAttribute("articles", articles);
         // 文章总数
         long total = cmsArticleService.countByTagId(tag.getTagId());
@@ -183,14 +196,18 @@ public class NewsController extends BaseController {
      * @return
      */
     @RequestMapping(value = "/article/{articleId}", method = RequestMethod.GET)
-    public String article(@PathVariable("articleId") int articleId, Model model) {
-        CmsArticle article = cmsArticleService.selectByPrimaryKey(articleId);
-        model.addAttribute("article", article);
-        // 系统id
+    public String article(@PathVariable("articleId") int articleId, Model model, HttpServletResponse response) throws IOException {
         CmsSystemExample cmsSystemExample = new CmsSystemExample();
         cmsSystemExample.createCriteria()
                 .andCodeEqualTo(CODE);
         CmsSystem system = cmsSystemService.selectFirstByExample(cmsSystemExample);
+        CmsArticle article = cmsArticleService.selectByPrimaryKey(articleId);
+        if (article == null || system == null
+                || !PublishedResource.isVisible(article.getStatus(), article.getSystemId(), system.getSystemId())) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return null;
+        }
+        model.addAttribute("article", article);
         model.addAttribute("system", system);
         // 评论列表
         CmsCommentExample cmsCommentExample = new CmsCommentExample();

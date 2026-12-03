@@ -3,6 +3,7 @@ package com.zheng.common.base;
 import com.github.pagehelper.PageHelper;
 import com.zheng.common.db.DataSourceEnum;
 import com.zheng.common.db.DynamicDataSource;
+import com.zheng.common.util.PagingUtil;
 import com.zheng.common.util.SpringContextUtil;
 import org.apache.commons.lang.StringUtils;
 import org.apache.ibatis.annotations.Param;
@@ -151,7 +152,7 @@ public abstract class BaseServiceImpl<Mapper, Record, Example> implements BaseSe
 		try {
 			DynamicDataSource.setDataSource(DataSourceEnum.SLAVE.getName());
 			Method selectByExampleWithBLOBs = mapper.getClass().getDeclaredMethod("selectByExampleWithBLOBs", example.getClass());
-			PageHelper.startPage(pageNum, pageSize, false);
+			PageHelper.startPage(PagingUtil.normalizePage(pageNum), PagingUtil.normalizeLimit(pageSize), false);
 			Object result = selectByExampleWithBLOBs.invoke(mapper, example);
 			return (List<Record>) result;
 		} catch (IllegalAccessException e) {
@@ -170,7 +171,7 @@ public abstract class BaseServiceImpl<Mapper, Record, Example> implements BaseSe
 		try {
 			DynamicDataSource.setDataSource(DataSourceEnum.SLAVE.getName());
 			Method selectByExample = mapper.getClass().getDeclaredMethod("selectByExample", example.getClass());
-			PageHelper.startPage(pageNum, pageSize, false);
+			PageHelper.startPage(PagingUtil.normalizePage(pageNum), PagingUtil.normalizeLimit(pageSize), false);
 			Object result = selectByExample.invoke(mapper, example);
 			return (List<Record>) result;
 		} catch (IllegalAccessException e) {
@@ -189,7 +190,7 @@ public abstract class BaseServiceImpl<Mapper, Record, Example> implements BaseSe
 		try {
 			DynamicDataSource.setDataSource(DataSourceEnum.SLAVE.getName());
 			Method selectByExampleWithBLOBs = mapper.getClass().getDeclaredMethod("selectByExampleWithBLOBs", example.getClass());
-			PageHelper.offsetPage(offset, limit, false);
+			PageHelper.offsetPage(PagingUtil.normalizeOffset(offset), PagingUtil.normalizeLimit(limit), false);
 			Object result = selectByExampleWithBLOBs.invoke(mapper, example);
 			return (List<Record>) result;
 		} catch (IllegalAccessException e) {
@@ -208,7 +209,7 @@ public abstract class BaseServiceImpl<Mapper, Record, Example> implements BaseSe
 		try {
 			DynamicDataSource.setDataSource(DataSourceEnum.SLAVE.getName());
 			Method selectByExample = mapper.getClass().getDeclaredMethod("selectByExample", example.getClass());
-			PageHelper.offsetPage(offset, limit, false);
+			PageHelper.offsetPage(PagingUtil.normalizeOffset(offset), PagingUtil.normalizeLimit(limit), false);
 			Object result = selectByExample.invoke(mapper, example);
 			return (List<Record>) result;
 		} catch (IllegalAccessException e) {

@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.List;
+import com.zheng.common.util.OrderByUtil;
+import com.zheng.common.util.PagingUtil;
 
 /**
  * 搜索控制器
@@ -43,15 +45,19 @@ public class SearchController extends BaseController {
 						HttpServletRequest request,
 						Model model) {
 		// 该关键字文章列表
+		page = PagingUtil.normalizePage(page);
 		int rows = 10;
 		CmsArticleExample cmsArticleExample = new CmsArticleExample();
 		cmsArticleExample.createCriteria()
 				.andStatusEqualTo((byte) 1)
 				.andTitleLike(keyword);
 		if (!StringUtils.isBlank(sort) && !StringUtils.isBlank(order)) {
-			cmsArticleExample.setOrderByClause(sort + " " + order);
+			String orderBy = OrderByUtil.build(sort, order, OrderByUtil.CMS_ARTICLE);
+			if (orderBy != null) {
+				cmsArticleExample.setOrderByClause(orderBy);
+			}
 		}
-		List<CmsArticle> articles = cmsArticleService.selectByExampleForOffsetPage(cmsArticleExample, (page - 1) * rows, rows);
+		List<CmsArticle> articles = cmsArticleService.selectByExampleForOffsetPage(cmsArticleExample, PagingUtil.offsetForPage(page, rows), rows);
 		model.addAttribute("articles", articles);
 		// 文章总数
 		long total = cmsArticleService.countByExample(cmsArticleExample);

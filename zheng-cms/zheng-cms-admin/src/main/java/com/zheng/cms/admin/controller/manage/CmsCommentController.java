@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.zheng.common.util.OrderByUtil;
 
 /**
  * 评论控制器
@@ -53,7 +54,10 @@ public class CmsCommentController extends BaseController {
 			@RequestParam(required = false, value = "order") String order) {
 		CmsCommentExample cmsCommentExample = new CmsCommentExample();
 		if (!StringUtils.isBlank(sort) && !StringUtils.isBlank(order)) {
-			cmsCommentExample.setOrderByClause(sort + " " + order);
+			String orderBy = OrderByUtil.build(sort, order, OrderByUtil.CMS_COMMENT);
+			if (orderBy != null) {
+				cmsCommentExample.setOrderByClause(orderBy);
+			}
 		}
 		List<CmsComment> rows = cmsCommentService.selectByExampleWithBLOBsForOffsetPage(cmsCommentExample, offset, limit);
 		long total = cmsCommentService.countByExample(cmsCommentExample);

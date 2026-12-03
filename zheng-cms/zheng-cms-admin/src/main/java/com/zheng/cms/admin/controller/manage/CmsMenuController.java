@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.zheng.common.util.OrderByUtil;
 
 /**
  * 菜单控制器
@@ -57,7 +58,10 @@ public class CmsMenuController extends BaseController {
 			@RequestParam(required = false, value = "order") String order) {
 		CmsMenuExample cmsMenuExample = new CmsMenuExample();
 		if (!StringUtils.isBlank(sort) && !StringUtils.isBlank(order)) {
-			cmsMenuExample.setOrderByClause(sort + " " + order);
+			String orderBy = OrderByUtil.build(sort, order, OrderByUtil.CMS_MENU);
+			if (orderBy != null) {
+				cmsMenuExample.setOrderByClause(orderBy);
+			}
 		}
 		List<CmsMenu> rows = cmsMenuService.selectByExampleForOffsetPage(cmsMenuExample, offset, limit);
 		long total = cmsMenuService.countByExample(cmsMenuExample);

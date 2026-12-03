@@ -30,6 +30,7 @@ import javax.servlet.http.HttpServletRequest;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.zheng.common.util.OrderByUtil;
 
 /**
  * 权限controller
@@ -79,7 +80,10 @@ public class UpmsPermissionController extends BaseController {
             criteria.andSystemIdEqualTo(systemId);
         }
         if (!StringUtils.isBlank(sort) && !StringUtils.isBlank(order)) {
-            upmsPermissionExample.setOrderByClause(sort + " " + order);
+            String orderBy = OrderByUtil.build(sort, order, OrderByUtil.UPMS_PERMISSION);
+            if (orderBy != null) {
+                upmsPermissionExample.setOrderByClause(orderBy);
+            }
         }
         if (StringUtils.isNotBlank(search)) {
             upmsPermissionExample.or()

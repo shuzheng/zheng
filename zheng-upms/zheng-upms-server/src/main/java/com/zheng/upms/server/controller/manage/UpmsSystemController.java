@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.zheng.common.util.OrderByUtil;
 
 /**
  * 系统controller
@@ -58,7 +59,10 @@ public class UpmsSystemController extends BaseController {
 			@RequestParam(required = false, value = "order") String order) {
 		UpmsSystemExample upmsSystemExample = new UpmsSystemExample();
 		if (!StringUtils.isBlank(sort) && !StringUtils.isBlank(order)) {
-			upmsSystemExample.setOrderByClause(sort + " " + order);
+			String orderBy = OrderByUtil.build(sort, order, OrderByUtil.UPMS_SYSTEM);
+			if (orderBy != null) {
+				upmsSystemExample.setOrderByClause(orderBy);
+			}
 		}
 		if (StringUtils.isNotBlank(search)) {
 			upmsSystemExample.or()
