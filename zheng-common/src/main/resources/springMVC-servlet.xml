@@ -57,9 +57,11 @@
     <mvc:resources mapping="/webjars/**" location="classpath:/META-INF/resources/webjars/"/>
     <mvc:resources mapping="/swagger-ui.html" location="classpath:/META-INF/resources/"/>
 
-    <!-- 上传文件配置 20*1024*1024即20M resolveLazily属性启用是为了推迟文件解析，以便捕获文件大小异常 -->
-    <bean id="multipartResolver" class="org.springframework.web.multipart.commons.CommonsMultipartResolver">
+    <!-- 上传文件配置：总大小与单文件 20MB，单次最多 50 个文件（CVE-2023-24998 需显式 fileCountMax） -->
+    <bean id="multipartResolver" class="com.zheng.common.web.LimitedCommonsMultipartResolver">
         <property name="maxUploadSize" value="20971520"/>
+        <property name="maxUploadSizePerFile" value="20971520"/>
+        <property name="fileCountMax" value="50"/>
         <property name="defaultEncoding" value="UTF-8"/>
         <property name="resolveLazily" value="true"/>
     </bean>
