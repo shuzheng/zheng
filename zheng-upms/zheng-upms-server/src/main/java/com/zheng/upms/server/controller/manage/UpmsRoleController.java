@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.zheng.common.util.OrderByUtil;
 
 /**
  * 角色controller
@@ -87,7 +88,10 @@ public class UpmsRoleController extends BaseController {
             @RequestParam(required = false, value = "order") String order) {
         UpmsRoleExample upmsRoleExample = new UpmsRoleExample();
         if (!StringUtils.isBlank(sort) && !StringUtils.isBlank(order)) {
-            upmsRoleExample.setOrderByClause(sort + " " + order);
+            String orderBy = OrderByUtil.build(sort, order, OrderByUtil.UPMS_ROLE);
+            if (orderBy != null) {
+                upmsRoleExample.setOrderByClause(orderBy);
+            }
         }
         if (StringUtils.isNotBlank(search)) {
             upmsRoleExample.or()

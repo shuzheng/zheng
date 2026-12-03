@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.zheng.common.util.OrderByUtil;
 
 /**
  * 标签控制器
@@ -57,7 +58,10 @@ public class CmsTagController extends BaseController {
 			@RequestParam(required = false, value = "order") String order) {
 		CmsTagExample cmsTagExample = new CmsTagExample();
 		if (!StringUtils.isBlank(sort) && !StringUtils.isBlank(order)) {
-			cmsTagExample.setOrderByClause(sort + " " + order);
+			String orderBy = OrderByUtil.build(sort, order, OrderByUtil.CMS_TAG);
+			if (orderBy != null) {
+				cmsTagExample.setOrderByClause(orderBy);
+			}
 		}
 		List<CmsTag> rows = cmsTagService.selectByExampleForOffsetPage(cmsTagExample, offset, limit);
 		long total = cmsTagService.countByExample(cmsTagExample);

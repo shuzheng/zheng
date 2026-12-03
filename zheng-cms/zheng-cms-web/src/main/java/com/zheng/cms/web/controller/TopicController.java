@@ -5,6 +5,7 @@ import com.zheng.cms.dao.model.CmsTopicExample;
 import com.zheng.cms.rpc.api.CmsTopicService;
 import com.zheng.common.base.BaseController;
 import com.zheng.common.util.Paginator;
+import com.zheng.common.util.PagingUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,9 +38,10 @@ public class TopicController extends BaseController {
             HttpServletRequest request,
             Model model) {
         // 专题列表
+        page = PagingUtil.normalizePage(page);
         int rows = 10;
         CmsTopicExample cmsTopicExample = new CmsTopicExample();
-        List<CmsTopic> topics = cmsTopicService.selectByExampleForOffsetPage(cmsTopicExample, (page - 1) * rows, rows);
+        List<CmsTopic> topics = cmsTopicService.selectByExampleForOffsetPage(cmsTopicExample, PagingUtil.offsetForPage(page, rows), rows);
         model.addAttribute("topics", topics);
         // 文章总数
         long total = cmsTopicService.countByExample(cmsTopicExample);

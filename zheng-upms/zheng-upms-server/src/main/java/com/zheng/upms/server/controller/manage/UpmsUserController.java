@@ -28,6 +28,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import com.zheng.common.util.OrderByUtil;
 
 /**
  * 用户controller
@@ -148,7 +149,10 @@ public class UpmsUserController extends BaseController {
             @RequestParam(required = false, value = "order") String order) {
         UpmsUserExample upmsUserExample = new UpmsUserExample();
         if (!StringUtils.isBlank(sort) && !StringUtils.isBlank(order)) {
-            upmsUserExample.setOrderByClause(sort + " " + order);
+            String orderBy = OrderByUtil.build(sort, order, OrderByUtil.UPMS_USER);
+            if (orderBy != null) {
+                upmsUserExample.setOrderByClause(orderBy);
+            }
         }
         if (StringUtils.isNotBlank(search)) {
             upmsUserExample.or()
