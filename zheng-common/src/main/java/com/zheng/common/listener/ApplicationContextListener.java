@@ -2,6 +2,7 @@ package com.zheng.common.listener;
 
 import com.zheng.common.annotation.BaseService;
 import com.zheng.common.base.BaseInterface;
+import com.zheng.common.util.FastjsonSafeConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationListener;
@@ -20,6 +21,7 @@ public class ApplicationContextListener implements ApplicationListener<ContextRe
 
     @Override
     public void onApplicationEvent(ContextRefreshedEvent contextRefreshedEvent) {
+        FastjsonSafeConfig.install();
         // root application context
         if(null == contextRefreshedEvent.getApplicationContext().getParent()) {
             LOGGER.debug(">>>>> spring初始化完毕 <<<<<");
