@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  compile:
+    name: JDK 8 compile (core modules)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "8"
+          cache: maven
+      # 多数模块默认 skipTests；此处只做编译检查，不全局打开测试。
+      - name: Compile core modules
+        run: >
+          mvn -B
+          -pl zheng-common,zheng-admin,zheng-upms/zheng-upms-client,zheng-upms/zheng-upms-server,zheng-message/zheng-message-sdk
+          -am compile -DskipTests
