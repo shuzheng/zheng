@@ -7,7 +7,7 @@
         http://code.alibabatech.com/schema/dubbo
         http://code.alibabatech.com/schema/dubbo/dubbo.xsd ">
 
-    <dubbo:application name="zheng-cms-search"/>
+    <dubbo:application name="zheng-cms-search" qosEnable="false"/>
 
     <dubbo:registry file="./zheng-cms-search-dubbo.cache" address="zookeeper://zkserver:2181"/>
 

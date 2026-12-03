@@ -7,11 +7,11 @@
         http://code.alibabatech.com/schema/dubbo
         http://code.alibabatech.com/schema/dubbo/dubbo.xsd ">
 
-    <dubbo:application name="zheng-cms-rpc-service"/>
+    <dubbo:application name="zheng-cms-rpc-service" qosEnable="false"/>
 
     <dubbo:registry address="zookeeper://zkserver:2181"/>
 
-    <dubbo:protocol name="dubbo" port="20882"/>
+    <dubbo:protocol name="dubbo" port="20882" serialization="hessian2"/>
 
     <!--<dubbo:monitor protocol="registry"/>-->
 
