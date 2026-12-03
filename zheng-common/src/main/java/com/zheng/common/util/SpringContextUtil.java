@@ -16,12 +16,17 @@ public class SpringContextUtil implements ApplicationContextAware {
 
 	private static ApplicationContext context = null;
 
+	static {
+		FastjsonSafeConfig.install();
+	}
+
 	private SpringContextUtil() {
 		super();
 	}
 
 	@Override
 	public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
+		FastjsonSafeConfig.install();
 		context = applicationContext;
 	}
 

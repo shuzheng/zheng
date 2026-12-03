@@ -1,6 +1,7 @@
 package com.zheng.message.sdk;
 
 import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.parser.ParserConfig;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.HttpStatus;
@@ -17,6 +18,16 @@ import java.nio.charset.Charset;
  * Created by shuzheng on 2018/6/28.
  */
 public class MessageHelper {
+
+    static {
+        try {
+            System.setProperty("fastjson.parser.safeMode", "true");
+            ParserConfig.getGlobalInstance().setSafeMode(true);
+            ParserConfig.getGlobalInstance().setAutoTypeSupport(false);
+        } catch (Throwable ignored) {
+            // SafeMode 应在解析前打开；失败时仍由 classpath 下 fastjson.properties 兜底
+        }
+    }
 
     /**
      * 推送消息
