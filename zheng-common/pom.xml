@@ -239,7 +239,7 @@
         <dependency>
             <groupId>io.springfox</groupId>
             <artifactId>springfox-swagger-ui</artifactId>
-            <version>2.4.0</version>
+            <version>2.10.0</version>
         </dependency>
         <!-- 常用工具包 -->
         <dependency>
