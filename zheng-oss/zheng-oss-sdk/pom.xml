@@ -31,6 +31,12 @@
             <artifactId>qiniu-java-sdk</artifactId>
             <version>[7.0.0, 7.1.99]</version>
         </dependency>
+        <!-- 显式引入 gson 2.8.9，覆盖 qiniu-java-sdk 7.1.x 传递引入的 2.6.2，修复反序列化 DoS（CVE-2022-25647） -->
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.8.9</version>
+        </dependency>
         <!-- 阿里云OSS -->
         <dependency>
             <groupId>com.aliyun.oss</groupId>
