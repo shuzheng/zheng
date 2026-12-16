@@ -28,7 +28,7 @@
         <ehcache.version>2.10.0</ehcache.version>
         <shiro.version>1.13.0</shiro.version>
 
-        <thymeleaf.version>3.0.3.RELEASE</thymeleaf.version>
+        <thymeleaf.version>3.0.15.RELEASE</thymeleaf.version>
     </properties>
 
     <dependencies>
