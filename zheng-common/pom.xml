@@ -97,6 +97,21 @@
             <artifactId>shiro-quartz</artifactId>
             <version>${shiro.version}</version>
         </dependency>
+        <!-- 显式引入 c3p0 0.15.1，覆盖 shiro-quartz 经 quartz 2.3.2 传递引入的 c3p0 0.9.5.4，
+             修复反序列化导致的远程代码执行（CVE-2026-27830，0.12.0 起修复）
+             及与其他库组合形成反序列化 gadget 的问题（CVE-2026-55223，0.14.0 起修复）；
+             配套的 mchange-commons-java 同步到 0.7.1。字节码为 Java 7，兼容 JDK 8；
+             Quartz 2.3.2 的 C3p0PoolingConnectionProvider 用到的 ComboPooledDataSource 方法在 0.15.1 中均保留 -->
+        <dependency>
+            <groupId>com.mchange</groupId>
+            <artifactId>c3p0</artifactId>
+            <version>0.15.1</version>
+        </dependency>
+        <dependency>
+            <groupId>com.mchange</groupId>
+            <artifactId>mchange-commons-java</artifactId>
+            <version>0.7.1</version>
+        </dependency>
         <dependency>
             <groupId>org.apache.shiro</groupId>
             <artifactId>shiro-spring</artifactId>
