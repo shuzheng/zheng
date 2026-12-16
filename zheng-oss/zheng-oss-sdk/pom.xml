@@ -37,6 +37,13 @@
             <artifactId>gson</artifactId>
             <version>2.8.9</version>
         </dependency>
+        <!-- 显式引入 okio 1.17.6，覆盖 qiniu-java-sdk 7.1.x -> okhttp 3.3.1 传递引入的 1.8.0，
+             修复 GzipSource 有符号转无符号导致的潜在 DoS（CVE-2023-3635） -->
+        <dependency>
+            <groupId>com.squareup.okio</groupId>
+            <artifactId>okio</artifactId>
+            <version>1.17.6</version>
+        </dependency>
         <!-- 阿里云OSS -->
         <dependency>
             <groupId>com.aliyun.oss</groupId>
