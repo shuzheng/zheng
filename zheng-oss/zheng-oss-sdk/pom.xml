@@ -37,12 +37,21 @@
             <artifactId>gson</artifactId>
             <version>2.8.9</version>
         </dependency>
-        <!-- 显式引入 okio 1.17.6，覆盖 qiniu-java-sdk 7.1.x -> okhttp 3.3.1 传递引入的 1.8.0，
-             修复 GzipSource 有符号转无符号导致的潜在 DoS（CVE-2023-3635） -->
+        <!-- 显式引入 okhttp 4.12.0，覆盖 qiniu-java-sdk 7.1.x 传递引入的 okhttp 3.3.1，
+             修复主机名校验可接受错误域名证书的问题（CVE-2021-0341，3.x 无修复版本，4.9.2 起修复）。
+             okhttp 4.x 与 3.x 在 Java 层面二进制兼容，字节码为 Java 8；
+             七牛 SDK 7.1.3 用到的 okhttp3 API 已用 javap 逐一核对，在 4.12.0 中均存在 -->
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp</artifactId>
+            <version>4.12.0</version>
+        </dependency>
+        <!-- 显式引入 okio 3.6.0（原为 1.17.6，用于修复 CVE-2023-3635），与 okhttp 4.12.0 依赖的 okio 版本保持一致；
+             okio 3.6.0 同样不在 CVE-2023-3635 影响范围内 -->
         <dependency>
             <groupId>com.squareup.okio</groupId>
             <artifactId>okio</artifactId>
-            <version>1.17.6</version>
+            <version>3.6.0</version>
         </dependency>
         <!-- 阿里云OSS -->
         <dependency>
