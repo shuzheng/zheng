@@ -23,6 +23,15 @@
             <artifactId>zheng-demo-rpc-api</artifactId>
             <version>1.0.0</version>
         </dependency>
+        <!-- 与其它 rpc-service 模块一致，显式声明 test 范围的 junit；
+             此前本模块靠 zookeeper 3.3.3 -> jline 传递引入的 junit 3.8.1 编译测试代码，
+             zookeeper 3.4.14 排除了 jline 的传递依赖，需要显式声明 -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.13.2</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
