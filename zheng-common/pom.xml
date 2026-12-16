@@ -150,6 +150,24 @@
                 </exclusion>
             </exclusions>
         </dependency>
+        <!-- 显式声明 zookeeper 3.4.14，覆盖 zkclient 0.1 传递引入的 3.3.3；
+             3.4.14 字节码为 Java 6，兼容 JDK 8。zkclient 0.1 / Dubbo 2.6.12 用到的客户端 API 在 3.4.14 中均保留；
+             仅 zkclient 的测试用内嵌服务端 ZkServer 引用的 NIOServerCnxn$Factory 在 3.4 中已改名，Dubbo 不使用该类 -->
+        <dependency>
+            <groupId>org.apache.zookeeper</groupId>
+            <artifactId>zookeeper</artifactId>
+            <version>3.4.14</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>log4j</groupId>
+                    <artifactId>log4j</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-log4j12</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
         <!-- velocity模板引擎 -->
         <dependency>
             <groupId>org.apache.velocity</groupId>
