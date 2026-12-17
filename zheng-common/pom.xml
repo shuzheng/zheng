@@ -148,7 +148,26 @@
                     <groupId>org.springframework</groupId>
                     <artifactId>spring</artifactId>
                 </exclusion>
+                <exclusion>
+                    <groupId>org.jboss.netty</groupId>
+                    <artifactId>netty</artifactId>
+                </exclusion>
             </exclusions>
+        </dependency>
+        <!-- 显式声明 io.netty:netty 3.10.6.Final，替代 dubbo 2.6.12 传递引入的 org.jboss.netty:netty 3.2.5.Final。
+             Netty 3.3 起坐标由 org.jboss.netty 迁到 io.netty，包名仍是 org.jboss.netty，属于 Netty 3.x 同一主版本线。
+             3.2.5.Final 受 CVE-2015-2156（HttpOnly cookie 校验绕过）和 CVE-2019-16869（HTTP 请求走私）影响；
+             3.2 线最后的 3.2.10.Final 发布于 2013 年，并不包含这两处修复，修复版本为 3.9.8 / 3.10.3 及以上。
+             3.10.6.Final 字节码为 Java 5，兼容 JDK 8。
+             已核对：Dubbo 2.6.12 引用的 22 个 netty 类、全部成员引用在 3.10.6 中都存在；
+             Dubbo 继承/实现的 SimpleChannelHandler、SimpleChannelUpstreamHandler、OneToOneEncoder、
+             AbstractInternalLogger、InternalLoggerFactory、ChannelPipelineFactory 没有新增抽象方法，
+             OneToOneEncoder 仍通过 encode(...) 回调子类。
+             其余针对 Netty 4.x 的告警在 OSV 中把整个 org.jboss.netty 列为受影响且无修复版本，此处不声称修复它们。 -->
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty</artifactId>
+            <version>3.10.6.Final</version>
         </dependency>
         <dependency>
             <groupId>com.github.sgroschupf</groupId>
