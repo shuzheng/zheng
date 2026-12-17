@@ -165,14 +165,25 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- 显式声明 zookeeper 3.4.14，覆盖 zkclient 0.1 传递引入的 3.3.3；
-             3.4.14 字节码为 Java 6，兼容 JDK 8。zkclient 0.1 / Dubbo 2.6.12 用到的客户端 API 在 3.4.14 中均保留；
-             仅 zkclient 的测试用内嵌服务端 ZkServer 引用的 NIOServerCnxn$Factory 在 3.4 中已改名，Dubbo 不使用该类 -->
+        <!-- 显式声明 zookeeper 3.8.6，覆盖 zkclient 0.1 传递引入的 3.3.3，
+             修复 CVE-2023-44981（Dependabot 告警 #220）。3.8.6 字节码为 Java 8，兼容 JDK 8。
+             zkclient 0.1 / Dubbo 2.6.12 用到的客户端 API 在 3.8.6 中均保留；
+             仅 zkclient 的测试用内嵌服务端 ZkServer 引用的 NIOServerCnxn$Factory 在 3.4 起已改名，Dubbo 不使用该类。
+             排除 3.8.6 传递引入的 logback（项目统一使用 reload4j/log4j 配置，避免多一个 SLF4J 绑定及其已知漏洞）
+             和 Netty 4（ZooKeeper 客户端默认使用 NIO，只有设置 zookeeper.clientCnxnSocket 时才用 Netty，项目未设置） -->
         <dependency>
             <groupId>org.apache.zookeeper</groupId>
             <artifactId>zookeeper</artifactId>
-            <version>3.4.14</version>
+            <version>3.8.6</version>
             <exclusions>
+                <exclusion>
+                    <groupId>ch.qos.logback</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>io.netty</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
                 <exclusion>
                     <groupId>log4j</groupId>
                     <artifactId>log4j</artifactId>
