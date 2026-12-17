@@ -57,13 +57,19 @@
         <dependency>
             <groupId>com.aliyun.oss</groupId>
             <artifactId>aliyun-sdk-oss</artifactId>
-            <version>2.5.0</version>
-            <!-- aliyun-sdk-oss 2.5.0 传递引入 json-lib 2.4，但 SDK 字节码并未引用 net.sf.json，
-                 排除该传递依赖，移除 json-lib 对注释字符串处理不当的问题（GHSA-wwcp-26wc-3fxm） -->
+            <version>3.17.4</version>
+            <!-- aliyun-sdk-oss 2.5.0 经 ResponseParsers 使用 org.jdom:jdom 1.1 解析 OSS 返回的 XML，
+                 jdom 1.1 存在 XXE 问题 CVE-2021-33813（GHSA-2363-cqg2-863c），1.x 没有修复版本。
+                 3.17.4 改用 org.jdom:jdom2 2.0.6.1（已修复该问题），字节码为 Java 6，兼容 JDK 8。
+                 项目用到的 OSSClient 构造方法及 putObject/getObject/generatePostPolicy/
+                 calculatePostSignature/getCredentialsProvider 已用 javap 核对，在 3.17.4 中签名一致。
+                 3.17.4 不再依赖 json-lib，原先针对 2.5.0 的 json-lib 排除随之移除。
+                 未选 3.18.x：其依赖的 aliyun-java-sdk-core 4.7.x 改用 slf4j-api 2.x，与项目的 slf4j 1.7 绑定不兼容 -->
             <exclusions>
+                <!-- aliyun-java-sdk-core 4.5.10 把 jacoco agent（测试覆盖率工具）声明为编译依赖，运行时不需要 -->
                 <exclusion>
-                    <groupId>net.sf.json-lib</groupId>
-                    <artifactId>json-lib</artifactId>
+                    <groupId>org.jacoco</groupId>
+                    <artifactId>org.jacoco.agent</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
