@@ -194,11 +194,23 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- velocity模板引擎 -->
+        <!-- velocity模板引擎：用 velocity-engine-core 2.4.1 替换已停止维护的 velocity 1.7，
+             修复模板沙箱绕过 CVE-2020-13936（Dependabot 告警 #77）。
+             2.x 仍是 Java 8 字节码，项目只用到 Velocity.init/getTemplate、Template.merge、VelocityContext，API 保持兼容；
+             2.x 改用 commons-lang3 + slf4j，不再传递引入 commons-lang 2.4。
+             注意：Spring 4.3 自带的 Velocity 视图集成（spring-context-support / spring-webmvc 中的 ui.velocity、view.velocity）
+             依赖 1.x 的 CommonsLogLogChute 等类，与 2.x 不兼容；项目未配置 Velocity 视图，这些类不会被加载。 -->
         <dependency>
             <groupId>org.apache.velocity</groupId>
-            <artifactId>velocity</artifactId>
-            <version>1.7</version>
+            <artifactId>velocity-engine-core</artifactId>
+            <version>2.4.1</version>
+        </dependency>
+        <!-- 显式声明 commons-lang3 3.18.0：velocity-engine-core 2.4.1 传递引入 3.17.0，
+             会把 commons-compress 1.28.0 原来引入的 3.18.0 降级；3.18.0 修复 CVE-2025-48924 -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
+            <version>3.18.0</version>
         </dependency>
         <!-- 缓存 -->
         <dependency>

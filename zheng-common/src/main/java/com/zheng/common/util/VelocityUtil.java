@@ -27,6 +27,12 @@ public class VelocityUtil {
 		try {
 			Properties properties = new Properties();
 			properties.setProperty(VelocityEngine.FILE_RESOURCE_LOADER_PATH, getPath(inputVmFilePath));
+			// Velocity 2.x 与 1.7 的默认行为有差异，按官方升级说明开启 1.7 兼容模式，保证生成结果与原来一致
+			properties.setProperty("introspector.conversion_handler.class", "none");
+			properties.setProperty("parser.space_gobbling", "bc");
+			properties.setProperty("directive.if.empty_check", "false");
+			properties.setProperty("parser.allow_hyphen_in_identifiers", "true");
+			properties.setProperty("velocimacro.enable_bc_mode", "true");
 			Velocity.init(properties);
 			//VelocityEngine engine = new VelocityEngine();
 			Template template = Velocity.getTemplate(getFile(inputVmFilePath), "utf-8");
