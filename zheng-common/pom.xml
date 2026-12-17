@@ -346,15 +346,35 @@
             <artifactId>persistence-api</artifactId>
             <version>1.0.2</version>
         </dependency>
+        <!-- Bean Validation 2.0 API（仍是 javax.validation 包名），Hibernate Validator 6.x 需要 -->
         <dependency>
             <groupId>javax.validation</groupId>
             <artifactId>validation-api</artifactId>
-            <version>1.1.0.Final</version>
+            <version>2.0.1.Final</version>
         </dependency>
+        <!-- Hibernate Validator 5.3.6.Final 升级到 6.2.6.Final：6.2.x 仍基于 javax.validation（Jakarta Bean Validation 2.0），
+             Java 8 字节码，修复 CVE-2020-10693、CVE-2023-1932、CVE-2025-35036（Dependabot 告警 #161、#162、#163）。
+             6.0 起旧坐标 org.hibernate:hibernate-validator 仅为 relocation，这里直接使用新坐标 org.hibernate.validator -->
         <dependency>
-            <groupId>org.hibernate</groupId>
+            <groupId>org.hibernate.validator</groupId>
             <artifactId>hibernate-validator</artifactId>
-            <version>5.3.6.Final</version>
+            <version>6.2.6.Final</version>
+            <exclusions>
+                <!-- 排除其传递的 jakarta.validation:jakarta.validation-api 2.0.2，避免与上面显式声明的
+                     javax.validation:validation-api 2.0.1.Final 重复提供同一套 javax.validation 类 -->
+                <exclusion>
+                    <groupId>jakarta.validation</groupId>
+                    <artifactId>jakarta.validation-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- Hibernate Validator 6.x 默认的消息插值器要求 classpath 上有 EL 3.0 实现（javax.el.ELManager），
+             否则初始化时报 HV000183；5.3.6 在缺少 EL 时可以退化运行。
+             为保证脱离容器（如单元测试）或容器未提供 EL 3.0 时行为不变，显式引入 GlassFish EL 3.0 实现 -->
+        <dependency>
+            <groupId>org.glassfish</groupId>
+            <artifactId>javax.el</artifactId>
+            <version>3.0.1-b12</version>
         </dependency>
         <!-- fluent-validator -->
         <dependency>
