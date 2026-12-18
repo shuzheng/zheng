@@ -110,13 +110,15 @@ public class RedisUtil {
 	 * @param value
 	 */
 	public synchronized static void set(String key, String value) {
+		Jedis jedis = null;
 		try {
 			value = StringUtils.isBlank(value) ? "" : value;
-			Jedis jedis = getJedis();
+			jedis = getJedis();
 			jedis.set(key, value);
-			jedis.close();
 		} catch (Exception e) {
 			LOGGER.error("Set key error : " + e);
+		} finally {
+			closeJedis(jedis);
 		}
 	}
 
@@ -126,12 +128,14 @@ public class RedisUtil {
 	 * @param value
 	 */
 	public synchronized static void set(byte[] key, byte[] value) {
+		Jedis jedis = null;
 		try {
-			Jedis jedis = getJedis();
+			jedis = getJedis();
 			jedis.set(key, value);
-			jedis.close();
 		} catch (Exception e) {
 			LOGGER.error("Set key error : " + e);
+		} finally {
+			closeJedis(jedis);
 		}
 	}
 
@@ -142,13 +146,15 @@ public class RedisUtil {
 	 * @param seconds 以秒为单位
 	 */
 	public synchronized static void set(String key, String value, int seconds) {
+		Jedis jedis = null;
 		try {
 			value = StringUtils.isBlank(value) ? "" : value;
-			Jedis jedis = getJedis();
+			jedis = getJedis();
 			jedis.setex(key, seconds, value);
-			jedis.close();
 		} catch (Exception e) {
 			LOGGER.error("Set keyex error : " + e);
+		} finally {
+			closeJedis(jedis);
 		}
 	}
 
@@ -159,13 +165,15 @@ public class RedisUtil {
 	 * @param seconds 以秒为单位
 	 */
 	public synchronized static void set(byte[] key, byte[] value, int seconds) {
+		Jedis jedis = null;
 		try {
-			Jedis jedis = getJedis();
+			jedis = getJedis();
 			jedis.set(key, value);
 			jedis.expire(key, seconds);
-			jedis.close();
 		} catch (Exception e) {
 			LOGGER.error("Set key error : " + e);
+		} finally {
+			closeJedis(jedis);
 		}
 	}
 
@@ -179,9 +187,12 @@ public class RedisUtil {
 		if (null == jedis) {
 			return null;
 		}
-		String value = jedis.get(key);
-		jedis.close();
-		return value;
+		try {
+			String value = jedis.get(key);
+			return value;
+		} finally {
+			closeJedis(jedis);
+		}
 	}
 
 	/**
@@ -194,9 +205,12 @@ public class RedisUtil {
 		if (null == jedis) {
 			return null;
 		}
-		byte[] value = jedis.get(key);
-		jedis.close();
-		return value;
+		try {
+			byte[] value = jedis.get(key);
+			return value;
+		} finally {
+			closeJedis(jedis);
+		}
 	}
 
 	/**
@@ -204,12 +218,14 @@ public class RedisUtil {
 	 * @param key
 	 */
 	public synchronized static void remove(String key) {
+		Jedis jedis = null;
 		try {
-			Jedis jedis = getJedis();
+			jedis = getJedis();
 			jedis.del(key);
-			jedis.close();
 		} catch (Exception e) {
 			LOGGER.error("Remove keyex error : " + e);
+		} finally {
+			closeJedis(jedis);
 		}
 	}
 
@@ -218,12 +234,14 @@ public class RedisUtil {
 	 * @param key
 	 */
 	public synchronized static void remove(byte[] key) {
+		Jedis jedis = null;
 		try {
-			Jedis jedis = getJedis();
+			jedis = getJedis();
 			jedis.del(key);
-			jedis.close();
 		} catch (Exception e) {
 			LOGGER.error("Remove keyex error : " + e);
+		} finally {
+			closeJedis(jedis);
 		}
 	}
 
@@ -233,12 +251,14 @@ public class RedisUtil {
 	 * @param key
 	 */
 	public synchronized static void lpush(String key, String... strings) {
+		Jedis jedis = null;
 		try {
-			Jedis jedis = RedisUtil.getJedis();
+			jedis = RedisUtil.getJedis();
 			jedis.lpush(key, strings);
-			jedis.close();
 		} catch (Exception e) {
 			LOGGER.error("lpush error : " + e);
+		} finally {
+			closeJedis(jedis);
 		}
 	}
 
@@ -249,12 +269,14 @@ public class RedisUtil {
 	 * @param value
 	 */
 	public synchronized static void lrem(String key, long count, String value) {
+		Jedis jedis = null;
 		try {
-			Jedis jedis = RedisUtil.getJedis();
+			jedis = RedisUtil.getJedis();
 			jedis.lrem(key, count, value);
-			jedis.close();
 		} catch (Exception e) {
 			LOGGER.error("lpush error : " + e);
+		} finally {
+			closeJedis(jedis);
 		}
 	}
 
@@ -265,13 +287,15 @@ public class RedisUtil {
 	 * @param seconds
 	 */
 	public synchronized static void sadd(String key, String value, int seconds) {
+		Jedis jedis = null;
 		try {
-			Jedis jedis = RedisUtil.getJedis();
+			jedis = RedisUtil.getJedis();
 			jedis.sadd(key, value);
 			jedis.expire(key, seconds);
-			jedis.close();
 		} catch (Exception e) {
 			LOGGER.error("sadd error : " + e);
+		} finally {
+			closeJedis(jedis);
 		}
 	}
 
@@ -285,9 +309,12 @@ public class RedisUtil {
 		if (null == jedis) {
 			return null;
 		}
-		long value = jedis.incr(key);
-		jedis.close();
-		return value;
+		try {
+			long value = jedis.incr(key);
+			return value;
+		} finally {
+			closeJedis(jedis);
+		}
 	}
 
 	/**
@@ -300,9 +327,22 @@ public class RedisUtil {
 		if (null == jedis) {
 			return null;
 		}
-		long value = jedis.decr(key);
-		jedis.close();
-		return value;
+		try {
+			long value = jedis.decr(key);
+			return value;
+		} finally {
+			closeJedis(jedis);
+		}
+	}
+
+	/**
+	 * 归还 Jedis 到连接池
+	 * @param jedis
+	 */
+	private static void closeJedis(Jedis jedis) {
+		if (null != jedis) {
+			jedis.close();
+		}
 	}
 
 }
