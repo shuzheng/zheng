@@ -3,7 +3,7 @@ package com.zheng.upms.client.shiro.session;
 import com.zheng.common.util.RedisUtil;
 import com.zheng.upms.client.util.SerializableUtil;
 import com.zheng.upms.common.constant.UpmsConstant;
-import org.apache.commons.lang.ObjectUtils;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.shiro.session.Session;
 import org.apache.shiro.session.mgt.ValidatingSession;
 import org.apache.shiro.session.mgt.eis.CachingSessionDAO;

@@ -11,7 +11,7 @@ import com.zheng.common.util.PagingUtil;
 import com.zheng.common.util.PublishedResource;
 import com.zheng.common.util.RequestUtil;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

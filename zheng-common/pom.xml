@@ -306,11 +306,6 @@
             <artifactId>commons-beanutils</artifactId>
             <version>1.11.0</version>
         </dependency>
-        <dependency>
-            <groupId>commons-lang</groupId>
-            <artifactId>commons-lang</artifactId>
-            <version>2.6</version>
-        </dependency>
         <!-- 显式声明 commons-collections 3.2.2，覆盖 velocity/zkclient 传递引入的 3.2.1，
              修复反序列化漏洞 CVE-2015-6420 / CVE-2015-7501 -->
         <dependency>
