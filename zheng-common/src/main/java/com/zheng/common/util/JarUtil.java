@@ -1,6 +1,14 @@
 package com.zheng.common.util;
 
-import java.io.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.BufferedOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.Enumeration;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
@@ -9,6 +17,8 @@ import java.util.jar.JarFile;
  * Created by shuzheng on 2016/12/18.
  */
 public class JarUtil {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(JarUtil.class);
 
     /**
      * 解压jar文件到指定目录
@@ -26,45 +36,40 @@ public class JarUtil {
             dir.mkdirs();
         }
         // 解压到输出目录
-        JarFile jf = null;
-        try {
-            jf = new JarFile(fileName);
+        try (JarFile jf = new JarFile(fileName)) {
+            String canonicalOutputDir = dir.getCanonicalPath();
+            String canonicalOutputPrefix = canonicalOutputDir.endsWith(File.separator)
+                    ? canonicalOutputDir
+                    : canonicalOutputDir + File.separator;
             for (Enumeration<JarEntry> e = jf.entries(); e.hasMoreElements(); ) {
                 JarEntry je = e.nextElement();
-                String outFileName = outputPath + je.getName();
-                File f = new File(outFileName);
+                File f = new File(dir, je.getName());
+                String canonicalTarget = f.getCanonicalPath();
+                if (!canonicalTarget.equals(canonicalOutputDir) && !canonicalTarget.startsWith(canonicalOutputPrefix)) {
+                    throw new SecurityException("非法压缩包路径，拒绝解压到目标目录之外: " + je.getName());
+                }
                 if (je.isDirectory()) {
                     if (!f.exists()) {
                         f.mkdirs();
                     }
                 } else {
                     File pf = f.getParentFile();
-                    if (!pf.exists()) {
+                    if (pf != null && !pf.exists()) {
                         pf.mkdirs();
                     }
-                    InputStream in = jf.getInputStream(je);
-                    OutputStream out = new BufferedOutputStream(
-                            new FileOutputStream(f));
-                    byte[] buffer = new byte[2048];
-                    int nBytes;
-                    while ((nBytes = in.read(buffer)) > 0) {
-                        out.write(buffer, 0, nBytes);
+                    try (InputStream in = jf.getInputStream(je);
+                         OutputStream out = new BufferedOutputStream(new FileOutputStream(f))) {
+                        byte[] buffer = new byte[2048];
+                        int nBytes;
+                        while ((nBytes = in.read(buffer)) != -1) {
+                            out.write(buffer, 0, nBytes);
+                        }
+                        out.flush();
                     }
-                    out.flush();
-                    out.close();
-                    in.close();
                 }
             }
-        } catch (Exception e) {
-            System.out.println("解压" + fileName + "出错！" + e.getMessage());
-        } finally {
-            if (jf != null) {
-                try {
-                    jf.close();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
+        } catch (IOException e) {
+            LOGGER.error("解压{}出错！", fileName, e);
         }
     }
 
