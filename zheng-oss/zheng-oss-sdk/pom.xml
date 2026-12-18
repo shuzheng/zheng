@@ -71,6 +71,16 @@
                     <groupId>org.jacoco</groupId>
                     <artifactId>org.jacoco.agent</artifactId>
                 </exclusion>
+                <!-- aliyun-java-sdk-core 4.5.10 传递引入 ini4j 0.5.4。ini4j 0.5.4 是最后一个上游版本，
+                     BasicProfile.fetch() 对循环变量引用会无限递归导致 DoS（CVE-2022-41404 / GHSA-jr6h-r7vg-f9mc），
+                     上游没有修复版本（Debian 以 0.5.4-1~deb10u1 自行打补丁）。
+                     ini4j 只被 aliyun-java-sdk-core 的 ProfileCredentialsProvider 使用（读取 ~/.alibabacloud/credentials），
+                     项目通过 applicationContext-oss.xml 用 endpoint + accessKeyId + accessKeySecret 构造 OSSClient，不走该凭据链，
+                     因此排除 ini4j。若以后改用 ProfileCredentialsProvider 或默认凭据链，需要恢复 ini4j。 -->
+                <exclusion>
+                    <groupId>org.ini4j</groupId>
+                    <artifactId>ini4j</artifactId>
+                </exclusion>
             </exclusions>
         </dependency>
     </dependencies>
