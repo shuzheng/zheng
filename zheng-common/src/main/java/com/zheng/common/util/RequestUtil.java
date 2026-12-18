@@ -62,13 +62,13 @@ public class RequestUtil {
 	 */
 	public static String getIpAddr(HttpServletRequest request) {
 		String ip = request.getHeader("Cdn-Src-Ip");    // 网宿cdn的真实ip
-		if (ip == null || ip.length() == 0 || " unknown".equalsIgnoreCase(ip)) {
+		if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
 			ip = request.getHeader("HTTP_CLIENT_IP");   // 蓝讯cdn的真实ip
 		}
-		if (ip == null || ip.length() == 0 || " unknown".equalsIgnoreCase(ip)) {
+		if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
 			ip = request.getHeader("X-Forwarded-For");  // 获取代理ip
 		}
-		if (ip == null || ip.length() == 0 || " unknown".equalsIgnoreCase(ip)) {
+		if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
 			ip = request.getHeader("Proxy-Client-IP"); // 获取代理ip
 		}
 		if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
