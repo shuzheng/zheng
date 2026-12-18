@@ -143,7 +143,15 @@ public class UpmsAuthenticationFilter extends AuthenticationFilter {
                         RedisUtil.set(ZHENG_UPMS_CLIENT_SESSION_ID + "_" + sessionId, code, timeOut);
                         // 保存code对应的局部会话sessionId，方便退出操作
                         RedisUtil.sadd(ZHENG_UPMS_CLIENT_SESSION_IDS + "_" + code, sessionId, timeOut);
-                        LOGGER.debug("当前code={}，对应的注册系统个数：{}个", code, RedisUtil.getJedis().scard(ZHENG_UPMS_CLIENT_SESSION_IDS + "_" + code));
+                        // 这里取出的 Jedis 必须归还连接池，否则每次 code 校验成功都会泄漏一个连接
+                        Jedis jedis = RedisUtil.getJedis();
+                        try {
+                            LOGGER.debug("当前code={}，对应的注册系统个数：{}个", code, jedis == null ? null : jedis.scard(ZHENG_UPMS_CLIENT_SESSION_IDS + "_" + code));
+                        } finally {
+                            if (null != jedis) {
+                                jedis.close();
+                            }
+                        }
                         // 移除url中的token参数
                         String backUrl = RequestParameterUtil.getParameterWithOutCode(WebUtils.toHttp(request));
                         // 返回请求资源
