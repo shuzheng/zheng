@@ -5,7 +5,7 @@ import com.zheng.oss.common.constant.OssConstant;
 import com.zheng.oss.common.constant.OssResult;
 import com.zheng.oss.common.constant.OssResultConstant;
 import com.zheng.oss.web.service.AliyunOssService;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

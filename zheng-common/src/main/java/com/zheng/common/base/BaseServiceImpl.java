@@ -5,7 +5,7 @@ import com.zheng.common.db.DataSourceEnum;
 import com.zheng.common.db.DynamicDataSource;
 import com.zheng.common.util.PagingUtil;
 import com.zheng.common.util.SpringContextUtil;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.annotations.Param;
 
 import java.lang.reflect.InvocationTargetException;
