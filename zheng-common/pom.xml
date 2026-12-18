@@ -18,7 +18,6 @@
         <maven.compiler.compilerVersion>1.8</maven.compiler.compilerVersion>
 
         <spring.version>4.3.20.RELEASE</spring.version>
-        <spring-security.version>4.2.8.RELEASE</spring-security.version>
 
         <mybatis.version>3.5.19</mybatis.version>
         <mybatis-spring.version>1.3.3</mybatis-spring.version>
@@ -63,17 +62,6 @@
             <groupId>org.springframework</groupId>
             <artifactId>spring-jms</artifactId>
             <version>${spring.version}</version>
-        </dependency>
-        <!-- spring security -->
-        <dependency>
-            <groupId>org.springframework.security</groupId>
-            <artifactId>spring-security-web</artifactId>
-            <version>${spring-security.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.security</groupId>
-            <artifactId>spring-security-config</artifactId>
-            <version>${spring-security.version}</version>
         </dependency>
         <!-- shiro -->
         <dependency>
