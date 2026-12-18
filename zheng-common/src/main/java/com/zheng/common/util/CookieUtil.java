@@ -15,12 +15,13 @@ public class CookieUtil {
      * @param response
      * @param name
      * @param value
+     * @param path
      * @param maxAge
      */
     public static void setCookie(HttpServletResponse response, String name, String value, String path, int maxAge) {
         Cookie cookie = new Cookie(name, value);
         cookie.setPath(path);
-        if (maxAge > 0) {
+        if (maxAge >= 0) {
             cookie.setMaxAge(maxAge);
         }
         response.addCookie(cookie);
@@ -42,11 +43,14 @@ public class CookieUtil {
      * @return
      */
     public static String getCookie(HttpServletRequest request, String name) {
+        if (null == request || null == name) {
+            return null;
+        }
         String value = null;
         Cookie[] cookies = request.getCookies();
         if (null != cookies) {
             for (Cookie cookie : cookies) {
-                if (cookie.getName().equals(name)) {
+                if (name.equals(cookie.getName())) {
                     value = cookie.getValue();
                 }
             }
