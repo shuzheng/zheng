@@ -11,9 +11,9 @@ import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.HttpStatus;
 import org.apache.http.NameValuePair;
-import org.apache.http.client.HttpClient;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.client.methods.HttpPost;
+import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.DefaultHttpClient;
 import org.apache.http.message.BasicNameValuePair;
 import org.apache.http.util.EntityUtils;
@@ -133,9 +133,11 @@ public class UpmsAuthenticationFilter extends AuthenticationFilter {
         // 已拿到code
         if (StringUtils.isNotBlank(code)) {
             // HttpPost去校验code
+            // 每次校验 code 都会新建 HttpClient，用完必须在 finally 中关闭，否则连接管理器持有的连接会泄漏
+            CloseableHttpClient httpclient = null;
             try {
                 StringBuffer ssoServerUrl = new StringBuffer(PropertiesFileUtil.getInstance("zheng-upms-client").get("zheng.upms.sso.server.url"));
-                HttpClient httpclient = new DefaultHttpClient();
+                httpclient = new DefaultHttpClient();
                 HttpPost httpPost = new HttpPost(ssoServerUrl.toString() + "/sso/code");
 
                 List<NameValuePair> nameValuePairs = new ArrayList<>();
@@ -179,6 +181,14 @@ public class UpmsAuthenticationFilter extends AuthenticationFilter {
                 }
             } catch (IOException e) {
                 LOGGER.error("验证token失败：", e);
+            } finally {
+                if (null != httpclient) {
+                    try {
+                        httpclient.close();
+                    } catch (IOException e) {
+                        LOGGER.error("关闭校验 code 的 HttpClient 出错：", e);
+                    }
+                }
             }
         }
         return false;
