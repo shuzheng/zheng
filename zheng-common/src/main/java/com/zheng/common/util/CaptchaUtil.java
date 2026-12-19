@@ -5,6 +5,7 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.security.SecureRandom;
 import java.util.Random;
 
 /**
@@ -12,6 +13,9 @@ import java.util.Random;
  * Created by ZhangShuzheng on 2017/6/28.
  */
 public class CaptchaUtil {
+	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+	private static final String CODE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890";
+
 	// 图片的宽度。
 	private int width = 160;
 	// 图片的高度。
@@ -24,7 +28,7 @@ public class CaptchaUtil {
 	private String code = null;
 	// 验证码图片Buffer
 	private BufferedImage buffImg = null;
-	Random random = new Random();
+	Random random = SECURE_RANDOM;
 
 	public CaptchaUtil() {
 		creatImage();
@@ -62,60 +66,61 @@ public class CaptchaUtil {
 		// 图像buffer
 		buffImg = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
 		Graphics g = buffImg.getGraphics();
-		//Graphics2D g = buffImg.createGraphics();
-		// 设置背景色
-		g.setColor(getRandColor(200, 250));
-		g.fillRect(0, 0, width, height);
+		try {
+			//Graphics2D g = buffImg.createGraphics();
+			// 设置背景色
+			g.setColor(getRandColor(200, 250));
+			g.fillRect(0, 0, width, height);
 
 
-		// 设置字体
-		//Font font1 = getFont(fontHeight);
-		Font font = new Font("Fixedsys", Font.BOLD, fontHeight);
-		g.setFont(font);
+			// 设置字体
+			//Font font1 = getFont(fontHeight);
+			Font font = new Font("Fixedsys", Font.BOLD, fontHeight);
+			g.setFont(font);
 
-		// 设置干扰线
-		for (int i = 0; i < lineCount; i++) {
-			int xs = random.nextInt(width);
-			int ys = random.nextInt(height);
-			int xe = xs + random.nextInt(width);
-			int ye = ys + random.nextInt(height);
-			g.setColor(getRandColor(1, 255));
-			g.drawLine(xs, ys, xe, ye);
-		}
+			// 设置干扰线
+			for (int i = 0; i < lineCount; i++) {
+				int xs = random.nextInt(width);
+				int ys = random.nextInt(height);
+				int xe = xs + random.nextInt(width);
+				int ye = ys + random.nextInt(height);
+				g.setColor(getRandColor(1, 255));
+				g.drawLine(xs, ys, xe, ye);
+			}
 
-		// 添加噪点
-		float yawpRate = 0.01f;// 噪声率
-		int area = (int) (yawpRate * width * height);
-		for (int i = 0; i < area; i++) {
-			int x = random.nextInt(width);
-			int y = random.nextInt(height);
+			// 添加噪点
+			float yawpRate = 0.01f;// 噪声率
+			int area = (int) (yawpRate * width * height);
+			for (int i = 0; i < area; i++) {
+				int x = random.nextInt(width);
+				int y = random.nextInt(height);
 
-			buffImg.setRGB(x, y, random.nextInt(255));
-		}
+				buffImg.setRGB(x, y, random.nextInt(255));
+			}
 
-		String str1 = randomStr(codeCount);// 得到随机字符
-		this.code = str1;
-		for (int i = 0; i < codeCount; i++) {
-			String strRand = str1.substring(i, i + 1);
-			g.setColor(getRandColor(1, 255));
-			// g.drawString(a,x,y);
-			// a为要画出来的东西，x和y表示要画的东西最左侧字符的基线位于此图形上下文坐标系的 (x, y) 位置处
+			String str1 = randomStr(codeCount);// 得到随机字符
+			this.code = str1;
+			for (int i = 0; i < codeCount; i++) {
+				String strRand = str1.substring(i, i + 1);
+				g.setColor(getRandColor(1, 255));
+				// g.drawString(a,x,y);
+				// a为要画出来的东西，x和y表示要画的东西最左侧字符的基线位于此图形上下文坐标系的 (x, y) 位置处
 
-			g.drawString(strRand, i * fontWidth + 3, codeY);
+				g.drawString(strRand, i * fontWidth + 3, codeY);
+			}
+		} finally {
+			g.dispose();
 		}
 	}
 
 	// 得到随机字符
 	private String randomStr(int n) {
-		String str1 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890";
-		String str2 = "";
-		int len = str1.length() - 1;
-		double r;
+		StringBuilder sb = new StringBuilder(n);
+		int len = CODE_CHARS.length();
 		for (int i = 0; i < n; i++) {
-			r = (Math.random()) * len;
-			str2 = str2 + str1.charAt((int) r);
+			sb.append(CODE_CHARS.charAt(SECURE_RANDOM.nextInt(len)));
 		}
-		return str2;
+		return sb.toString();
 	}
 
 	// 得到随机颜色
@@ -136,7 +141,6 @@ public class CaptchaUtil {
 	 * 产生随机字体
 	 */
 	private Font getFont(int size) {
-		Random random = new Random();
 		Font[] font = new Font[5];
 		font[0] = new Font("Ravie", Font.PLAIN, size);
 		font[1] = new Font("Antique Olive Compact", Font.PLAIN, size);
@@ -196,8 +200,11 @@ public class CaptchaUtil {
 	}
 
 	public void write(OutputStream sos) throws IOException {
-		ImageIO.write(buffImg, "png", sos);
-		sos.close();
+		try {
+			ImageIO.write(buffImg, "png", sos);
+		} finally {
+			sos.close();
+		}
 	}
 
 	public BufferedImage getBuffImg() {
