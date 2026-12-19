@@ -11,6 +11,14 @@ import java.util.Map;
  */
 public class RequestUtil {
 
+	private static final String[] IP_HEADERS = {
+			"Cdn-Src-Ip",        // 网宿cdn的真实ip
+			"HTTP_CLIENT_IP",    // 蓝讯cdn的真实ip
+			"X-Forwarded-For",   // 获取代理ip
+			"Proxy-Client-IP",   // 获取代理ip
+			"WL-Proxy-Client-IP" // 获取代理ip
+	};
+
 	/**
 	 * 移除request指定参数
 	 * @param request
@@ -61,23 +69,30 @@ public class RequestUtil {
 	 * @return
 	 */
 	public static String getIpAddr(HttpServletRequest request) {
-		String ip = request.getHeader("Cdn-Src-Ip");    // 网宿cdn的真实ip
-		if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
-			ip = request.getHeader("HTTP_CLIENT_IP");   // 蓝讯cdn的真实ip
+		if (request == null) {
+			return null;
 		}
-		if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
-			ip = request.getHeader("X-Forwarded-For");  // 获取代理ip
+		for (String header : IP_HEADERS) {
+			String ip = extractValidIp(request.getHeader(header));
+			if (ip != null) {
+				return ip;
+			}
 		}
-		if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
-			ip = request.getHeader("Proxy-Client-IP"); // 获取代理ip
+		return request.getRemoteAddr(); // 获取真实ip
+	}
+
+	private static String extractValidIp(String headerValue) {
+		if (headerValue == null) {
+			return null;
 		}
-		if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
-			ip = request.getHeader("WL-Proxy-Client-IP"); // 获取代理ip
+		String[] parts = headerValue.split(",");
+		for (String part : parts) {
+			String candidate = part.trim();
+			if (!candidate.isEmpty() && !"unknown".equalsIgnoreCase(candidate)) {
+				return candidate;
+			}
 		}
-		if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
-			ip = request.getRemoteAddr(); // 获取真实ip
-		}
-		return ip;
+		return null;
 	}
 
 	/**
