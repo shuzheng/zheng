@@ -37,9 +37,10 @@ public class VelocityUtil {
 			//VelocityEngine engine = new VelocityEngine();
 			Template template = Velocity.getTemplate(getFile(inputVmFilePath), "utf-8");
 			File outputFile = new File(outputFilePath);
-			FileWriterWithEncoding writer = new FileWriterWithEncoding(outputFile, "utf-8");
-			template.merge(context, writer);
-			writer.close();
+			// 使用 try-with-resources，保证 template.merge 抛异常时也能关闭文件输出流
+			try (FileWriterWithEncoding writer = new FileWriterWithEncoding(outputFile, "utf-8")) {
+				template.merge(context, writer);
+			}
 		} catch (Exception ex) {
 			throw ex;
 		}
