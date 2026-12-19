@@ -4,6 +4,7 @@ import com.zheng.common.util.RedisUtil;
 import com.zheng.upms.client.util.SerializableUtil;
 import com.zheng.upms.common.constant.UpmsConstant;
 import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.shiro.session.Session;
 import org.apache.shiro.session.mgt.ValidatingSession;
 import org.apache.shiro.session.mgt.eis.CachingSessionDAO;
@@ -165,16 +166,27 @@ public class UpmsSessionDao extends CachingSessionDAO {
      * @return
      */
     public int forceout(String ids) {
+        if (StringUtils.isBlank(ids)) {
+            return 0;
+        }
         String[] sessionIds = ids.split(",");
+        int count = 0;
         for (String sessionId : sessionIds) {
+            if (StringUtils.isBlank(sessionId)) {
+                continue;
+            }
             // 会话增加强制退出属性标识，当此会话访问系统时，判断有该标识，则退出登录
             String session = RedisUtil.get(ZHENG_UPMS_SHIRO_SESSION_ID + "_" + sessionId);
             UpmsSession upmsSession = (UpmsSession) SerializableUtil.deserialize(session);
+            if (null == upmsSession) {
+                continue;
+            }
             upmsSession.setStatus(UpmsSession.OnlineStatus.force_logout);
             upmsSession.setAttribute("FORCE_LOGOUT", "FORCE_LOGOUT");
             RedisUtil.set(ZHENG_UPMS_SHIRO_SESSION_ID + "_" + sessionId, SerializableUtil.serialize(upmsSession), (int) upmsSession.getTimeout() / 1000);
+            count++;
         }
-        return sessionIds.length;
+        return count;
     }
 
     /**
