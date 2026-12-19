@@ -75,10 +75,18 @@ public class UpmsSessionDao extends CachingSessionDAO {
         if ("client".equals(upmsType)) {
             // 删除局部会话和同一code注册的局部会话
             String code = RedisUtil.get(ZHENG_UPMS_CLIENT_SESSION_ID + "_" + sessionId);
+            // 取出的 Jedis 放在 finally 中归还连接池，避免 del/srem 抛异常时泄漏连接
             Jedis jedis = RedisUtil.getJedis();
-            jedis.del(ZHENG_UPMS_CLIENT_SESSION_ID + "_" + sessionId);
-            jedis.srem(ZHENG_UPMS_CLIENT_SESSION_IDS + "_" + code, sessionId);
-            jedis.close();
+            try {
+                if (null != jedis) {
+                    jedis.del(ZHENG_UPMS_CLIENT_SESSION_ID + "_" + sessionId);
+                    jedis.srem(ZHENG_UPMS_CLIENT_SESSION_IDS + "_" + code, sessionId);
+                }
+            } finally {
+                if (null != jedis) {
+                    jedis.close();
+                }
+            }
         }
         if ("server".equals(upmsType)) {
             // 当前全局会话code
@@ -88,14 +96,22 @@ public class UpmsSessionDao extends CachingSessionDAO {
             // 清除code校验值
             RedisUtil.remove(ZHENG_UPMS_SERVER_CODE + "_" + code);
             // 清除所有局部会话
+            // 取出的 Jedis 放在 finally 中归还连接池，避免 smembers/del/srem 抛异常时泄漏连接
             Jedis jedis = RedisUtil.getJedis();
-            Set<String> clientSessionIds = jedis.smembers(ZHENG_UPMS_CLIENT_SESSION_IDS + "_" + code);
-            for (String clientSessionId : clientSessionIds) {
-                jedis.del(ZHENG_UPMS_CLIENT_SESSION_ID + "_" + clientSessionId);
-                jedis.srem(ZHENG_UPMS_CLIENT_SESSION_IDS + "_" + code, clientSessionId);
+            try {
+                if (null != jedis) {
+                    Set<String> clientSessionIds = jedis.smembers(ZHENG_UPMS_CLIENT_SESSION_IDS + "_" + code);
+                    for (String clientSessionId : clientSessionIds) {
+                        jedis.del(ZHENG_UPMS_CLIENT_SESSION_ID + "_" + clientSessionId);
+                        jedis.srem(ZHENG_UPMS_CLIENT_SESSION_IDS + "_" + code, clientSessionId);
+                    }
+                    LOGGER.debug("当前code={}，对应的注册系统个数：{}个", code, jedis.scard(ZHENG_UPMS_CLIENT_SESSION_IDS + "_" + code));
+                }
+            } finally {
+                if (null != jedis) {
+                    jedis.close();
+                }
             }
-            LOGGER.debug("当前code={}，对应的注册系统个数：{}个", code, jedis.scard(ZHENG_UPMS_CLIENT_SESSION_IDS + "_" + code));
-            jedis.close();
             // 维护会话id列表，提供会话分页管理
             RedisUtil.lrem(ZHENG_UPMS_SERVER_SESSION_IDS, 1, sessionId);
         }
@@ -112,23 +128,32 @@ public class UpmsSessionDao extends CachingSessionDAO {
      */
     public Map getActiveSessions(int offset, int limit) {
         Map sessions = new HashMap();
-        Jedis jedis = RedisUtil.getJedis();
-        // 获取在线会话总数
-        long total = jedis.llen(ZHENG_UPMS_SERVER_SESSION_IDS);
-        // 获取当前页会话详情
-        List<String> ids = jedis.lrange(ZHENG_UPMS_SERVER_SESSION_IDS, offset, (offset + limit - 1));
+        long total = 0;
         List<Session> rows = new ArrayList<>();
-        for (String id : ids) {
-            String session = RedisUtil.get(ZHENG_UPMS_SHIRO_SESSION_ID + "_" + id);
-            // 过滤redis过期session
-            if (null == session) {
-                RedisUtil.lrem(ZHENG_UPMS_SERVER_SESSION_IDS, 1, id);
-                total = total - 1;
-                continue;
+        // 取出的 Jedis 放在 finally 中归还连接池，避免查询或反序列化抛异常时泄漏连接
+        Jedis jedis = RedisUtil.getJedis();
+        try {
+            if (null != jedis) {
+                // 获取在线会话总数
+                total = jedis.llen(ZHENG_UPMS_SERVER_SESSION_IDS);
+                // 获取当前页会话详情
+                List<String> ids = jedis.lrange(ZHENG_UPMS_SERVER_SESSION_IDS, offset, (offset + limit - 1));
+                for (String id : ids) {
+                    String session = RedisUtil.get(ZHENG_UPMS_SHIRO_SESSION_ID + "_" + id);
+                    // 过滤redis过期session
+                    if (null == session) {
+                        RedisUtil.lrem(ZHENG_UPMS_SERVER_SESSION_IDS, 1, id);
+                        total = total - 1;
+                        continue;
+                    }
+                    rows.add(SerializableUtil.deserialize(session));
+                }
             }
-             rows.add(SerializableUtil.deserialize(session));
+        } finally {
+            if (null != jedis) {
+                jedis.close();
+            }
         }
-        jedis.close();
         sessions.put("total", total);
         sessions.put("rows", rows);
         return sessions;
