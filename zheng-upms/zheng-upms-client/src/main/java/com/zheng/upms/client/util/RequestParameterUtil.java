@@ -1,8 +1,9 @@
 package com.zheng.upms.client.util;
 
-import org.apache.commons.lang3.StringUtils;
-
 import javax.servlet.http.HttpServletRequest;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 /**
@@ -18,21 +19,39 @@ public class RequestParameterUtil {
      */
     public static String getParameterWithOutCode(HttpServletRequest request) {
         StringBuffer backUrl = request.getRequestURL();
-        String params = "";
+        StringBuilder params = new StringBuilder();
         Map<String, String[]> parameterMap = request.getParameterMap();
-        for (Map.Entry<String, String[]> entry : parameterMap.entrySet()) {
-            if (!"upms_code".equals(entry.getKey()) && !"upms_username".equals(entry.getKey())) {
-                if ("".equals(params)) {
-                    params = entry.getKey() + "=" + entry.getValue()[0];
-                } else {
-                    params += "&" + entry.getKey() + "=" + entry.getValue()[0];
+        if (null != parameterMap) {
+            for (Map.Entry<String, String[]> entry : parameterMap.entrySet()) {
+                String key = entry.getKey();
+                if (null == key || "upms_code".equals(key) || "upms_username".equals(key)) {
+                    continue;
+                }
+                String[] values = entry.getValue();
+                if (null == values || values.length == 0) {
+                    continue;
+                }
+                String encodedKey = encode(key);
+                for (String value : values) {
+                    if (params.length() > 0) {
+                        params.append("&");
+                    }
+                    params.append(encodedKey).append("=").append(encode(null == value ? "" : value));
                 }
             }
         }
-        if (!StringUtils.isBlank(params)) {
+        if (params.length() > 0) {
             backUrl = backUrl.append("?").append(params);
         }
         return backUrl.toString();
+    }
+
+    private static String encode(String value) {
+        try {
+            return URLEncoder.encode(value, StandardCharsets.UTF_8.name());
+        } catch (UnsupportedEncodingException e) {
+            throw new IllegalStateException("UTF-8 encoding not supported", e);
+        }
     }
 
 }
