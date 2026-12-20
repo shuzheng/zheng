@@ -1,7 +1,10 @@
 package com.zheng.common.util.key;
 
 import java.sql.Timestamp;
-import java.util.concurrent.*;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -19,7 +22,6 @@ import java.util.concurrent.atomic.AtomicLong;
 public class SystemClock {
     private final long period;
     private final AtomicLong now;
-    ExecutorService executor = Executors.newSingleThreadExecutor();
 
     private SystemClock(long period) {
         this.period = period;
