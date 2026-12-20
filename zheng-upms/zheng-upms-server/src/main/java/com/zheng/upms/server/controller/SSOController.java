@@ -52,6 +52,8 @@ public class SSOController extends BaseController {
     private final static String ZHENG_UPMS_SERVER_SESSION_IDS = "zheng-upms-server-session-ids";
     // code key
     private final static String ZHENG_UPMS_SERVER_CODE = "zheng-upms-server-code";
+    // code 绑定的登录用户名，客户端只能以该身份登录
+    private final static String ZHENG_UPMS_SERVER_CODE_USERNAME = "zheng-upms-server-code-username";
 
     @Autowired
     UpmsSystemService upmsSystemService;
@@ -155,6 +157,12 @@ public class SSOController extends BaseController {
             RedisUtil.set(ZHENG_UPMS_SERVER_SESSION_ID + "_" + sessionId, code, (int) subject.getSession().getTimeout() / 1000);
             // code校验值
             RedisUtil.set(ZHENG_UPMS_SERVER_CODE + "_" + code, code, (int) subject.getSession().getTimeout() / 1000);
+            // 将 code 与本次认证通过的用户名绑定，避免客户端采信请求里的 upms_username
+            String authenticatedUsername = (String) subject.getPrincipal();
+            if (StringUtils.isBlank(authenticatedUsername)) {
+                authenticatedUsername = username;
+            }
+            RedisUtil.set(ZHENG_UPMS_SERVER_CODE_USERNAME + "_" + code, authenticatedUsername, (int) subject.getSession().getTimeout() / 1000);
         }
         // 回跳登录前地址
         String backurl = request.getParameter("backurl");
@@ -176,7 +184,17 @@ public class SSOController extends BaseController {
         if (StringUtils.isBlank(codeParam) || !codeParam.equals(code)) {
             return new UpmsResult(UpmsResultConstant.FAILED, "无效code");
         }
-        return new UpmsResult(UpmsResultConstant.SUCCESS, code);
+        String boundUsername = RedisUtil.get(ZHENG_UPMS_SERVER_CODE_USERNAME + "_" + codeParam);
+        if (StringUtils.isBlank(boundUsername)) {
+            return new UpmsResult(UpmsResultConstant.FAILED, "无效code");
+        }
+        // data 仍返回 code，兼容原有校验；username 为签发该 code 的登录身份
+        java.util.Map<String, Object> body = new java.util.LinkedHashMap<String, Object>();
+        body.put("code", UpmsResultConstant.SUCCESS.getCode());
+        body.put("message", UpmsResultConstant.SUCCESS.getMessage());
+        body.put("data", code);
+        body.put("username", boundUsername);
+        return body;
     }
 
     @ApiOperation(value = "退出登录")
