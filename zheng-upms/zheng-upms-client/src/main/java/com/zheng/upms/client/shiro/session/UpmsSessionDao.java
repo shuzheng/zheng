@@ -96,6 +96,8 @@ public class UpmsSessionDao extends CachingSessionDAO {
             RedisUtil.remove(ZHENG_UPMS_SERVER_SESSION_ID + "_" + sessionId);
             // 清除code校验值
             RedisUtil.remove(ZHENG_UPMS_SERVER_CODE + "_" + code);
+            // 清除 code 绑定的用户名
+            RedisUtil.remove("zheng-upms-server-code-username_" + code);
             // 清除所有局部会话
             // 取出的 Jedis 放在 finally 中归还连接池，避免 smembers/del/srem 抛异常时泄漏连接
             Jedis jedis = RedisUtil.getJedis();

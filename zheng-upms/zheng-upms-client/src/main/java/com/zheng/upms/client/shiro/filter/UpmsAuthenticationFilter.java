@@ -149,6 +149,12 @@ public class UpmsAuthenticationFilter extends AuthenticationFilter {
                     HttpEntity httpEntity = httpResponse.getEntity();
                     JSONObject result = JSONObject.parseObject(EntityUtils.toString(httpEntity));
                     if (1 == result.getIntValue("code") && result.getString("data").equals(code)) {
+                        // 只使用认证中心与 code 绑定的用户名，忽略请求参数 upms_username
+                        String username = result.getString("username");
+                        if (StringUtils.isBlank(username)) {
+                            LOGGER.warn("认证中心未返回与 code 绑定的用户名，拒绝登录");
+                            return false;
+                        }
                         // code校验正确，创建局部会话
                         RedisUtil.set(ZHENG_UPMS_CLIENT_SESSION_ID + "_" + sessionId, code, timeOut);
                         // 保存code对应的局部会话sessionId，方便退出操作
@@ -166,8 +172,6 @@ public class UpmsAuthenticationFilter extends AuthenticationFilter {
                         String backUrl = RequestParameterUtil.getParameterWithOutCode(WebUtils.toHttp(request));
                         // 返回请求资源
                         try {
-                            // client无密认证
-                            String username = request.getParameter("upms_username");
                             subject.login(new UsernamePasswordToken(username, ""));
                             HttpServletResponse httpServletResponse = WebUtils.toHttp(response);
                             httpServletResponse.sendRedirect(backUrl.toString());
