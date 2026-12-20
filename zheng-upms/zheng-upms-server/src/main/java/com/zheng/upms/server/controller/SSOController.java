@@ -98,6 +98,10 @@ public class SSOController extends BaseController {
             String username = (String) subject.getPrincipal();
             if (StringUtils.isBlank(backurl)) {
                 backurl = "/";
+            } else if (!isAllowedBackurl(backurl)) {
+                // 不在已注册子系统范围内的回跳地址一律不带 code 跳转，避免把 upms_code 泄露给任意站点
+                LOGGER.warn("拒绝未注册的回跳地址：{}", backurl);
+                backurl = "/";
             } else {
                 if (backurl.contains("?")) {
                     backurl += "&upms_code=" + code + "&upms_username=" + username;
@@ -170,9 +174,20 @@ public class SSOController extends BaseController {
             UpmsSystem upmsSystem = upmsSystemService.selectUpmsSystemByName(PropertiesFileUtil.getInstance().get("app.name"));
             backurl = null == upmsSystem ? "/" : upmsSystem.getBasepath();
             return new UpmsResult(UpmsResultConstant.SUCCESS, backurl);
+        } else if (!isAllowedBackurl(backurl)) {
+            // 登录页会直接跳转到返回的地址，未注册的回跳地址改为回到认证中心首页
+            LOGGER.warn("拒绝未注册的回跳地址：{}", backurl);
+            return new UpmsResult(UpmsResultConstant.SUCCESS, "/");
         } else {
             return new UpmsResult(UpmsResultConstant.SUCCESS, backurl);
         }
+    }
+
+    /**
+     * 回跳地址只允许站内相对路径或已注册子系统的地址
+     */
+    private boolean isAllowedBackurl(String backurl) {
+        return SsoBackurlValidator.isAllowed(backurl, upmsSystemService.selectByExample(new UpmsSystemExample()));
     }
 
     @ApiOperation(value = "校验code")
@@ -202,12 +217,8 @@ public class SSOController extends BaseController {
     public String logout(HttpServletRequest request) {
         // shiro退出登录
         SecurityUtils.getSubject().logout();
-        // 跳回原地址
-        String redirectUrl = request.getHeader("Referer");
-        if (null == redirectUrl) {
-            redirectUrl = "/";
-        }
-        return "redirect:" + redirectUrl;
+        // 不按 Referer 跳回，Referer 可由请求方伪造，会造成开放重定向
+        return "redirect:/";
     }
 
 }
