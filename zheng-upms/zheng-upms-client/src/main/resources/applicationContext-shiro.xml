@@ -84,10 +84,8 @@
     <!-- session工厂 -->
     <bean id="sessionFactory" class="com.zheng.upms.client.shiro.session.UpmsSessionFactory"/>
 
-    <!-- rememberMe管理器 -->
-    <bean id="rememberMeManager" class="org.apache.shiro.web.mgt.CookieRememberMeManager">
-        <!-- rememberMe cookie加密的密钥 建议每个项目都不一样 默认AES算法 密钥长度（128 256 512 位）-->
-        <property name="cipherKey" value="#{T(org.apache.shiro.codec.Base64).decode('4AvVhmFLUs0KTA3Kprsdag==')}"/>
+    <!-- rememberMe管理器：默认每次启动生成随机AES密钥并限制反序列化类型；多实例部署可通过环境变量 ZHENG_UPMS_REMEMBER_ME_CIPHER_KEY 或配置项 zheng.upms.rememberMe.cipherKey 指定独立密钥 -->
+    <bean id="rememberMeManager" class="com.zheng.upms.client.shiro.mgt.UpmsRememberMeManager">
         <property name="cookie" ref="rememberMeCookie"/>
     </bean>
 
