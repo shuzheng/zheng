@@ -54,6 +54,8 @@ public class SSOController extends BaseController {
     private final static String ZHENG_UPMS_SERVER_CODE = "zheng-upms-server-code";
     // code 绑定的登录用户名，客户端只能以该身份登录
     private final static String ZHENG_UPMS_SERVER_CODE_USERNAME = "zheng-upms-server-code-username";
+    // 一次性短生命周期授权票据存储，防止 code 在有效期内被重复兑换
+    private final static SsoTicketStore SSO_TICKET_STORE = new SsoTicketStore();
 
     @Autowired
     UpmsSystemService upmsSystemService;
@@ -103,10 +105,20 @@ public class SSOController extends BaseController {
                 LOGGER.warn("拒绝未注册的回跳地址：{}", backurl);
                 backurl = "/";
             } else {
-                if (backurl.contains("?")) {
-                    backurl += "&upms_code=" + code + "&upms_username=" + username;
+                if (StringUtils.isBlank(username)) {
+                    username = RedisUtil.get(ZHENG_UPMS_SERVER_CODE_USERNAME + "_" + code);
+                }
+                if (StringUtils.isBlank(username)) {
+                    LOGGER.warn("全局会话缺少绑定的用户名，拒绝签发一次性 code");
+                    backurl = "/";
                 } else {
-                    backurl += "?upms_code=" + code + "&upms_username=" + username;
+                    // 每次回跳签发独立的一次性短生命周期票据，不把长期有效的全局会话 code 或用户名暴露在 URL 中
+                    String ticket = SSO_TICKET_STORE.issue(code, username);
+                    if (backurl.contains("?")) {
+                        backurl += "&upms_code=" + ticket;
+                    } else {
+                        backurl += "?upms_code=" + ticket;
+                    }
                 }
             }
             LOGGER.debug("认证中心帐号通过，带code回跳：{}", backurl);
@@ -195,20 +207,17 @@ public class SSOController extends BaseController {
     @ResponseBody
     public Object code(HttpServletRequest request) {
         String codeParam = request.getParameter("code");
-        String code = RedisUtil.get(ZHENG_UPMS_SERVER_CODE + "_" + codeParam);
-        if (StringUtils.isBlank(codeParam) || !codeParam.equals(code)) {
+        SsoTicketStore.Ticket ticket = SSO_TICKET_STORE.consume(codeParam);
+        if (null == ticket) {
             return new UpmsResult(UpmsResultConstant.FAILED, "无效code");
         }
-        String boundUsername = RedisUtil.get(ZHENG_UPMS_SERVER_CODE_USERNAME + "_" + codeParam);
-        if (StringUtils.isBlank(boundUsername)) {
-            return new UpmsResult(UpmsResultConstant.FAILED, "无效code");
-        }
-        // data 仍返回 code，兼容原有校验；username 为签发该 code 的登录身份
+        // data 仍返回本次兑换的 code，兼容原有校验；username 为绑定身份，sessionCode 用于单点退出联动
         java.util.Map<String, Object> body = new java.util.LinkedHashMap<String, Object>();
         body.put("code", UpmsResultConstant.SUCCESS.getCode());
         body.put("message", UpmsResultConstant.SUCCESS.getMessage());
-        body.put("data", code);
-        body.put("username", boundUsername);
+        body.put("data", codeParam);
+        body.put("username", ticket.getUsername());
+        body.put("sessionCode", ticket.getSessionCode());
         return body;
     }
 

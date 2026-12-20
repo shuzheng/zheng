@@ -155,14 +155,17 @@ public class UpmsAuthenticationFilter extends AuthenticationFilter {
                             LOGGER.warn("认证中心未返回与 code 绑定的用户名，拒绝登录");
                             return false;
                         }
+                        // 局部会话关联认证中心返回的全局 sessionCode，确保一次性 code 消费后仍支持单点退出
+                        String sessionCode = result.getString("sessionCode");
+                        String clientSessionCode = StringUtils.isNotBlank(sessionCode) ? sessionCode : code;
                         // code校验正确，创建局部会话
-                        RedisUtil.set(ZHENG_UPMS_CLIENT_SESSION_ID + "_" + sessionId, code, timeOut);
+                        RedisUtil.set(ZHENG_UPMS_CLIENT_SESSION_ID + "_" + sessionId, clientSessionCode, timeOut);
                         // 保存code对应的局部会话sessionId，方便退出操作
-                        RedisUtil.sadd(ZHENG_UPMS_CLIENT_SESSION_IDS + "_" + code, sessionId, timeOut);
+                        RedisUtil.sadd(ZHENG_UPMS_CLIENT_SESSION_IDS + "_" + clientSessionCode, sessionId, timeOut);
                         // 这里取出的 Jedis 必须归还连接池，否则每次 code 校验成功都会泄漏一个连接
                         Jedis jedis = RedisUtil.getJedis();
                         try {
-                            LOGGER.debug("当前code={}，对应的注册系统个数：{}个", code, jedis == null ? null : jedis.scard(ZHENG_UPMS_CLIENT_SESSION_IDS + "_" + code));
+                            LOGGER.debug("当前sessionCode={}，对应的注册系统个数：{}个", clientSessionCode, jedis == null ? null : jedis.scard(ZHENG_UPMS_CLIENT_SESSION_IDS + "_" + clientSessionCode));
                         } finally {
                             if (null != jedis) {
                                 jedis.close();
