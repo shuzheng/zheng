@@ -1,4 +1,5 @@
 <%@ page contentType="text/html; charset=utf-8"%>
+<%@ page import="com.zheng.common.util.JavaScriptEscape" %>
 <%@ taglib uri="http://java.sun.com/jstl/core_rt" prefix="c"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
@@ -47,7 +48,7 @@
 <script src="${basePath}/resources/zheng-admin/plugins/waves-0.7.5/waves.min.js"></script>
 <script src="${basePath}/resources/zheng-admin/plugins/checkbix/js/checkbix.min.js"></script>
 <script>var BASE_PATH = '${basePath}';</script>
-<script>var BACK_URL = '${param.backurl}';</script>
+<script>var BACK_URL = '<%= JavaScriptEscape.escape(request.getParameter("backurl")) %>';</script>
 <script src="${basePath}/resources/zheng-admin/js/login.js"></script>
 <script>
 <c:if test="${param.forceLogout == 1}">
