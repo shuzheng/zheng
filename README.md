@@ -290,7 +290,7 @@ maven编译安装zheng/pom.xml文件即可
 
 ![启动演示](project-bootstrap/start.png)
 
-- 访问 [http://upms.zhangshuzheng.cn:1111/](http://upms.zhangshuzheng.cn:1111/ "统一后台地址")，子系统菜单已经配置到zheng-upms权限中，不用直接访问子系统，默认帐号密码：admin/123456
+- 访问 [http://upms.zhangshuzheng.cn:1111/](http://upms.zhangshuzheng.cn:1111/ "统一后台地址")，子系统菜单已经配置到zheng-upms权限中，不用直接访问子系统。种子数据中的 admin、test 账号不再附带公开的默认口令，首次部署后请先在数据库中为 admin 设置密码再登录（方法见 project-datamodel/zheng.sql 中 upms_user 的说明）；已经导入过旧种子数据的库，请尽快修改这两个账号的密码
 
 - 登录成功后，可在右上角切换已注册系统访问
 
