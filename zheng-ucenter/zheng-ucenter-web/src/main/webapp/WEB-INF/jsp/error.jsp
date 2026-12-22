@@ -12,14 +12,8 @@
     <title><spring:message code="error"/></title>
 </head>
 <body>
-<% Exception e = null != exception ? (Exception) exception : (Exception)request.getAttribute("ex"); %>
-<h2>错误: <%= e.getClass().getSimpleName()%></h2>
+<h2>系统错误</h2>
 <hr />
-<h5>错误描述：</h5>
-<%= e.getMessage()%>
-<h5>错误信息：</h5>
-<pre>
-<% e.printStackTrace(new java.io.PrintWriter(out)); %>
-</pre>
+<p>服务器处理请求时发生错误，请稍后重试或联系管理员。</p>
 </body>
 </html>
