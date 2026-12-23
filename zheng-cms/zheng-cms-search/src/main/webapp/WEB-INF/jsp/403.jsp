@@ -12,10 +12,8 @@
 <title><spring:message code="403"/></title>
 </head>
 <body>
-<% Exception e = (Exception)request.getAttribute("ex"); %>
-<h2>错误: <%= e.getClass().getSimpleName()%></h2>
+<h2>403 禁止访问</h2>
 <hr />
-<h5>错误描述：</h5>
-<%= e.getMessage()%>
+<p>您没有权限访问该资源，请联系管理员。</p>
 </body>
 </html>
