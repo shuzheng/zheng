@@ -16,11 +16,9 @@
     <h5 style="padding-bottom: 10px;">没有权限！</h5>
 </c:if>
 <c:if test="${requestHeader != 'ajax'}">
-<% Exception e = (Exception)request.getAttribute("ex"); %>
-<h2>错误: <%= e.getClass().getSimpleName()%></h2>
+<h2>403 禁止访问</h2>
 <hr />
-<h5>错误描述：</h5>
-<p><%= e.getMessage()%></p>
+<p>您没有权限访问该资源，请联系管理员。</p>
 </c:if>
 </body>
 </html>
