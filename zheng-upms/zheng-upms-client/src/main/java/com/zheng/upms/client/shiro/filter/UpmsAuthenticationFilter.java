@@ -8,13 +8,14 @@ import com.zheng.upms.client.util.RequestParameterUtil;
 import com.zheng.upms.common.constant.UpmsConstant;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
 import org.apache.http.HttpStatus;
 import org.apache.http.NameValuePair;
+import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
+import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.DefaultHttpClient;
+import org.apache.http.impl.client.HttpClients;
 import org.apache.http.message.BasicNameValuePair;
 import org.apache.http.util.EntityUtils;
 import org.apache.shiro.authc.UsernamePasswordToken;
@@ -33,6 +34,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -49,8 +51,50 @@ public class UpmsAuthenticationFilter extends AuthenticationFilter {
     // 单点同一个code所有局部会话key
     private final static String ZHENG_UPMS_CLIENT_SESSION_IDS = "zheng-upms-client-session-ids";
 
+    static final int CODE_VERIFY_CONNECT_TIMEOUT_MS = 5000;
+    static final int CODE_VERIFY_CONNECTION_REQUEST_TIMEOUT_MS = 5000;
+    static final int CODE_VERIFY_SOCKET_TIMEOUT_MS = 10000;
+
     @Autowired
     UpmsSessionDao upmsSessionDao;
+
+    static boolean hasSsoCallbackParam(ServletRequest request) {
+        return null != request
+                && (null != request.getParameter("upms_code") || null != request.getParameter("upms_username"));
+    }
+
+    static RequestConfig buildCodeVerifyRequestConfig() {
+        return RequestConfig.custom()
+                .setConnectTimeout(CODE_VERIFY_CONNECT_TIMEOUT_MS)
+                .setConnectionRequestTimeout(CODE_VERIFY_CONNECTION_REQUEST_TIMEOUT_MS)
+                .setSocketTimeout(CODE_VERIFY_SOCKET_TIMEOUT_MS)
+                .build();
+    }
+
+    static CloseableHttpClient createCodeVerifyHttpClient() {
+        return HttpClients.custom()
+                .setDefaultRequestConfig(buildCodeVerifyRequestConfig())
+                .build();
+    }
+
+    static JSONObject parseCodeVerifyResult(String body) {
+        if (StringUtils.isBlank(body)) {
+            return null;
+        }
+        try {
+            return JSONObject.parseObject(body);
+        } catch (RuntimeException e) {
+            LOGGER.warn("解析认证中心校验响应失败：{}", e.getMessage());
+            return null;
+        }
+    }
+
+    static boolean isValidCodeVerifyResult(JSONObject result, String expectedCode) {
+        return result != null
+                && StringUtils.isNotBlank(expectedCode)
+                && 1 == result.getIntValue("code")
+                && expectedCode.equals(result.getString("data"));
+    }
 
     @Override
     protected boolean isAccessAllowed(ServletRequest request, ServletResponse response, Object mappedValue) {
@@ -70,6 +114,9 @@ public class UpmsAuthenticationFilter extends AuthenticationFilter {
 
     @Override
     protected boolean onAccessDenied(ServletRequest request, ServletResponse response) throws Exception {
+        if (response.isCommitted()) {
+            return false;
+        }
         StringBuffer ssoServerUrl = new StringBuffer(PropertiesFileUtil.getInstance("zheng-upms-client").get("zheng.upms.sso.server.url"));
         // server需要登录
         String upmsType = PropertiesFileUtil.getInstance("zheng-upms-client").get("zheng.upms.type");
@@ -115,87 +162,78 @@ public class UpmsAuthenticationFilter extends AuthenticationFilter {
                     jedis.close();
                 }
             }
-            // 移除url中的code参数
-            if (null != request.getParameter("code")) {
+            // 移除 url 中的 upms_code / upms_username 参数（避免误判普通业务参数 code 引发无限重定向）
+            if (hasSsoCallbackParam(request)) {
                 String backUrl = RequestParameterUtil.getParameterWithOutCode(WebUtils.toHttp(request));
                 HttpServletResponse httpServletResponse = WebUtils.toHttp(response);
                 try {
-                    httpServletResponse.sendRedirect(backUrl.toString());
+                    httpServletResponse.sendRedirect(backUrl);
                 } catch (IOException e) {
-                    LOGGER.error("局部会话已登录，移除code参数跳转出错：", e);
+                    LOGGER.error("局部会话已登录，移除upms_code参数跳转出错：", e);
                 }
-            } else {
-                return true;
+                return false;
             }
+            return true;
         }
         // 判断是否有认证中心code
         String code = request.getParameter("upms_code");
         // 已拿到code
         if (StringUtils.isNotBlank(code)) {
-            // HttpPost去校验code
-            // 每次校验 code 都会新建 HttpClient，用完必须在 finally 中关闭，否则连接管理器持有的连接会泄漏
-            CloseableHttpClient httpclient = null;
-            try {
-                StringBuffer ssoServerUrl = new StringBuffer(PropertiesFileUtil.getInstance("zheng-upms-client").get("zheng.upms.sso.server.url"));
-                httpclient = new DefaultHttpClient();
-                HttpPost httpPost = new HttpPost(ssoServerUrl.toString() + "/sso/code");
+            // HttpPost去校验code，显式配置超时并在 try-with-resources 中关闭客户端与响应，避免阻塞和连接泄漏
+            try (CloseableHttpClient httpclient = createCodeVerifyHttpClient()) {
+                String ssoServerUrl = PropertiesFileUtil.getInstance("zheng-upms-client").get("zheng.upms.sso.server.url");
+                HttpPost httpPost = new HttpPost(ssoServerUrl + "/sso/code");
 
                 List<NameValuePair> nameValuePairs = new ArrayList<>();
                 nameValuePairs.add(new BasicNameValuePair("code", code));
-                httpPost.setEntity(new UrlEncodedFormEntity(nameValuePairs));
+                httpPost.setEntity(new UrlEncodedFormEntity(nameValuePairs, StandardCharsets.UTF_8));
 
-                HttpResponse httpResponse = httpclient.execute(httpPost);
-                if (httpResponse.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
-                    HttpEntity httpEntity = httpResponse.getEntity();
-                    JSONObject result = JSONObject.parseObject(EntityUtils.toString(httpEntity));
-                    if (1 == result.getIntValue("code") && result.getString("data").equals(code)) {
-                        // 只使用认证中心与 code 绑定的用户名，忽略请求参数 upms_username
-                        String username = result.getString("username");
-                        if (StringUtils.isBlank(username)) {
-                            LOGGER.warn("认证中心未返回与 code 绑定的用户名，拒绝登录");
-                            return false;
-                        }
-                        // 局部会话关联认证中心返回的全局 sessionCode，确保一次性 code 消费后仍支持单点退出
-                        String sessionCode = result.getString("sessionCode");
-                        String clientSessionCode = StringUtils.isNotBlank(sessionCode) ? sessionCode : code;
-                        // code校验正确，创建局部会话
-                        RedisUtil.set(ZHENG_UPMS_CLIENT_SESSION_ID + "_" + sessionId, clientSessionCode, timeOut);
-                        // 保存code对应的局部会话sessionId，方便退出操作
-                        RedisUtil.sadd(ZHENG_UPMS_CLIENT_SESSION_IDS + "_" + clientSessionCode, sessionId, timeOut);
-                        // 这里取出的 Jedis 必须归还连接池，否则每次 code 校验成功都会泄漏一个连接
-                        Jedis jedis = RedisUtil.getJedis();
-                        try {
-                            LOGGER.debug("当前sessionCode={}，对应的注册系统个数：{}个", clientSessionCode, jedis == null ? null : jedis.scard(ZHENG_UPMS_CLIENT_SESSION_IDS + "_" + clientSessionCode));
-                        } finally {
-                            if (null != jedis) {
-                                jedis.close();
+                try (CloseableHttpResponse httpResponse = httpclient.execute(httpPost)) {
+                    if (httpResponse.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
+                        HttpEntity httpEntity = httpResponse.getEntity();
+                        String body = httpEntity == null ? null : EntityUtils.toString(httpEntity, StandardCharsets.UTF_8);
+                        JSONObject result = parseCodeVerifyResult(body);
+                        if (isValidCodeVerifyResult(result, code)) {
+                            // 只使用认证中心与 code 绑定的用户名，忽略请求参数 upms_username
+                            String username = result.getString("username");
+                            if (StringUtils.isBlank(username)) {
+                                LOGGER.warn("认证中心未返回与 code 绑定的用户名，拒绝登录");
+                                return false;
                             }
+                            // 局部会话关联认证中心返回的全局 sessionCode，确保一次性 code 消费后仍支持单点退出
+                            String sessionCode = result.getString("sessionCode");
+                            String clientSessionCode = StringUtils.isNotBlank(sessionCode) ? sessionCode : code;
+                            // code校验正确，创建局部会话
+                            RedisUtil.set(ZHENG_UPMS_CLIENT_SESSION_ID + "_" + sessionId, clientSessionCode, timeOut);
+                            // 保存code对应的局部会话sessionId，方便退出操作
+                            RedisUtil.sadd(ZHENG_UPMS_CLIENT_SESSION_IDS + "_" + clientSessionCode, sessionId, timeOut);
+                            // 这里取出的 Jedis 必须归还连接池，否则每次 code 校验成功都会泄漏一个连接
+                            Jedis jedis = RedisUtil.getJedis();
+                            try {
+                                LOGGER.debug("当前sessionCode={}，对应的注册系统个数：{}个", clientSessionCode, jedis == null ? null : jedis.scard(ZHENG_UPMS_CLIENT_SESSION_IDS + "_" + clientSessionCode));
+                            } finally {
+                                if (null != jedis) {
+                                    jedis.close();
+                                }
+                            }
+                            // 移除url中的token参数
+                            String backUrl = RequestParameterUtil.getParameterWithOutCode(WebUtils.toHttp(request));
+                            // 返回请求资源
+                            try {
+                                subject.login(new UsernamePasswordToken(username, ""));
+                                HttpServletResponse httpServletResponse = WebUtils.toHttp(response);
+                                httpServletResponse.sendRedirect(backUrl);
+                                return false;
+                            } catch (IOException e) {
+                                LOGGER.error("已拿到code，移除code参数跳转出错：", e);
+                            }
+                        } else if (result != null) {
+                            LOGGER.warn("校验 upms_code 失败：{}", result.getString("data"));
                         }
-                        // 移除url中的token参数
-                        String backUrl = RequestParameterUtil.getParameterWithOutCode(WebUtils.toHttp(request));
-                        // 返回请求资源
-                        try {
-                            subject.login(new UsernamePasswordToken(username, ""));
-                            HttpServletResponse httpServletResponse = WebUtils.toHttp(response);
-                            httpServletResponse.sendRedirect(backUrl.toString());
-                            return true;
-                        } catch (IOException e) {
-                            LOGGER.error("已拿到code，移除code参数跳转出错：", e);
-                        }
-                    } else {
-                        LOGGER.warn(result.getString("data"));
                     }
                 }
             } catch (IOException e) {
                 LOGGER.error("验证token失败：", e);
-            } finally {
-                if (null != httpclient) {
-                    try {
-                        httpclient.close();
-                    } catch (IOException e) {
-                        LOGGER.error("关闭校验 code 的 HttpClient 出错：", e);
-                    }
-                }
             }
         }
         return false;
