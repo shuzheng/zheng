@@ -1,5 +1,6 @@
 package com.zheng.common.aspect;
 
+import com.alibaba.dubbo.common.URL;
 import com.alibaba.dubbo.rpc.RpcContext;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -17,15 +18,9 @@ public class RpcLogAspect {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(RpcLogAspect.class);
 
-	// 开始时间
-	private long startTime = 0L;
-	// 结束时间
-	private long endTime = 0L;
-
 	@Before("execution(* *..rpc..*.*(..))")
 	public void doBeforeInServiceLayer(JoinPoint joinPoint) {
 		LOGGER.debug("doBeforeInServiceLayer");
-		startTime = System.currentTimeMillis();
 	}
 
 	@After("execution(* *..rpc..*.*(..))")
@@ -35,15 +30,18 @@ public class RpcLogAspect {
 
 	@Around("execution(* *..rpc..*.*(..))")
 	public Object doAround(ProceedingJoinPoint pjp) throws Throwable {
-		Object result = pjp.proceed();
-		// 是否是消费端
-		boolean consumerSide = RpcContext.getContext().isConsumerSide();
-		// 获取最后一次提供方或调用方IP
-		String ip = RpcContext.getContext().getRemoteHost();
-		// 服务url
-		String rpcUrl = RpcContext.getContext().getUrl().getParameter("application");
-		LOGGER.info("consumerSide={}, ip={}, url={}", consumerSide, ip, rpcUrl);
-		return result;
+		long startTime = System.currentTimeMillis();
+		try {
+			return pjp.proceed();
+		} finally {
+			long spendTime = System.currentTimeMillis() - startTime;
+			RpcContext context = RpcContext.getContext();
+			URL url = context != null ? context.getUrl() : null;
+			boolean consumerSide = url != null && context.isConsumerSide();
+			String ip = context != null ? context.getRemoteHost() : null;
+			String rpcUrl = url != null ? url.getParameter("application") : null;
+			LOGGER.info("consumerSide={}, ip={}, url={}, spendTime={}ms", consumerSide, ip, rpcUrl, spendTime);
+		}
 	}
 
 }
