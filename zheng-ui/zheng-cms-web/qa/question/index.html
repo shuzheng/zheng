@@ -98,7 +98,7 @@
     </form>
     <dl>
         <dt>回答列表</dt>
-        <dd th:each="comment : ${comments}" th:utext="${comment.content}">回答内容</dd>
+        <dd th:each="comment : ${comments}" th:text="${comment.content}">回答内容</dd>
     </dl>
 </div>
 <!-- /.container -->
