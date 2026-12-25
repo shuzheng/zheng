@@ -22,11 +22,23 @@ $(function() {
 function getHeight() {
 	return $(window).height() - 20;
 }
+// HTML 转义，避免展开行把存储的内容当作 HTML 执行
+function escapeHtml(value) {
+	if (value === null || value === undefined) {
+		return '';
+	}
+	return String(value)
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/"/g, '&quot;')
+		.replace(/'/g, '&#39;');
+}
 // 数据表格展开内容
 function detailFormatter(index, row) {
 	var html = [];
 	$.each(row, function (key, value) {
-		html.push('<p><b>' + key + ':</b> ' + value + '</p>');
+		html.push('<p><b>' + escapeHtml(key) + ':</b> ' + escapeHtml(value) + '</p>');
 	});
 	return html.join('');
 }
