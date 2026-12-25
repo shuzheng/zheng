@@ -6,6 +6,7 @@ import com.zheng.upms.rpc.api.UpmsApiService;
 import com.zheng.upms.rpc.api.UpmsSystemService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.subject.Subject;
 import org.slf4j.Logger;
@@ -16,6 +17,7 @@ import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -46,9 +48,17 @@ public class ManageController extends BaseController {
 		modelMap.put("upmsSystems", upmsSystems);
 		// 当前登录用户权限
 		Subject subject = SecurityUtils.getSubject();
-		String username = (String) subject.getPrincipal();
-		UpmsUser upmsUser = upmsApiService.selectUpmsUserByUsername(username);
-		List<UpmsPermission> upmsPermissions = upmsApiService.selectUpmsPermissionByUpmsUserId(upmsUser.getUserId());
+		Object principal = null == subject ? null : subject.getPrincipal();
+		List<UpmsPermission> upmsPermissions = Collections.emptyList();
+		if (principal instanceof String && StringUtils.isNotBlank((String) principal)) {
+			UpmsUser upmsUser = upmsApiService.selectUpmsUserByUsername((String) principal);
+			if (null != upmsUser && null != upmsUser.getUserId()) {
+				List<UpmsPermission> permissions = upmsApiService.selectUpmsPermissionByUpmsUserId(upmsUser.getUserId());
+				if (null != permissions) {
+					upmsPermissions = permissions;
+				}
+			}
+		}
 		modelMap.put("upmsPermissions", upmsPermissions);
 		return "/manage/index.jsp";
 	}

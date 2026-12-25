@@ -3,7 +3,7 @@ package com.zheng.upms.server.interceptor;
 import com.zheng.common.util.PropertiesFileUtil;
 import com.zheng.upms.dao.model.UpmsUser;
 import com.zheng.upms.rpc.api.UpmsApiService;
-import com.zheng.upms.server.controller.manage.UpmsOrganizationController;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.subject.Subject;
 import org.slf4j.Logger;
@@ -36,9 +36,11 @@ public class UpmsInterceptor extends HandlerInterceptorAdapter {
         }
         // 登录信息
         Subject subject = SecurityUtils.getSubject();
-        String username = (String) subject.getPrincipal();
-        UpmsUser upmsUser = upmsApiService.selectUpmsUserByUsername(username);
-        request.setAttribute("upmsUser", upmsUser);
+        Object principal = null == subject ? null : subject.getPrincipal();
+        if (principal instanceof String && StringUtils.isNotBlank((String) principal)) {
+            UpmsUser upmsUser = upmsApiService.selectUpmsUserByUsername((String) principal);
+            request.setAttribute("upmsUser", upmsUser);
+        }
         return true;
     }
 
