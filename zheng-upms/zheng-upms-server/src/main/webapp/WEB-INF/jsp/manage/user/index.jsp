@@ -76,7 +76,10 @@ function actionFormatter(value, row, index) {
 }
 // 格式化图标
 function avatarFormatter(value, row, index) {
-    return '<img src="${basePath}' + value + '" style="width:20px;height:20px;"/>';
+    if (!value) {
+        return '';
+    }
+    return '<img src="${basePath}' + escapeHtml(value) + '" style="width:20px;height:20px;"/>';
 }
 // 格式化性别
 function sexFormatter(value, row, index) {

@@ -71,7 +71,7 @@ function actionFormatter(value, row, index) {
 }
 // 格式化图标
 function iconFormatter(value, row, index) {
-    return '<i class="' + value + '"></i>';
+    return '<i class="' + escapeHtml(value) + '"></i>';
 }
 // 格式化状态
 function statusFormatter(value, row, index) {
