@@ -142,7 +142,7 @@
 			<c:forEach var="upmsPermission" items="${upmsPermissions}" varStatus="status">
 				<c:if test="${upmsPermission.pid == 0}">
 				<li class="sub-menu system_menus system_${upmsPermission.systemId} ${status.index}" <c:if test="${upmsPermission.systemId != 1}">style="display:none;"</c:if>>
-					<a class="waves-effect" href="javascript:;"><i class="${upmsPermission.icon}"></i> ${upmsPermission.name}</a>
+					<a class="waves-effect" href="javascript:;"><i class="${fn:escapeXml(upmsPermission.icon)}"></i> ${fn:escapeXml(upmsPermission.name)}</a>
 					<ul>
 						<c:forEach var="subUpmsPermission" items="${upmsPermissions}">
 							<c:if test="${subUpmsPermission.pid == upmsPermission.permissionId}">
@@ -150,7 +150,7 @@
 									<c:if test="${subUpmsPermission.systemId == upmsSystem.systemId}">
 									<c:set var="systemBasePath" value="${upmsSystem.basepath}"/></c:if>
 								</c:forEach>
-								<li><a class="waves-effect" href="javascript:Tab.addTab('${subUpmsPermission.name}', '${systemBasePath}${subUpmsPermission.uri}');">${subUpmsPermission.name}</a></li>
+								<li><a class="waves-effect js-open-tab" href="javascript:;" data-title="${fn:escapeXml(subUpmsPermission.name)}" data-url="${fn:escapeXml(systemBasePath)}${fn:escapeXml(subUpmsPermission.uri)}">${fn:escapeXml(subUpmsPermission.name)}</a></li>
 							</c:if>
 						</c:forEach>
 					</ul>
