@@ -1,3 +1,22 @@
+// HTML 转义，避免菜单标题或地址被拼进选项卡时当作 HTML 执行
+function escapeTabHtml(value) {
+	if (value === null || value === undefined) {
+		return '';
+	}
+	return String(value)
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/"/g, '&quot;')
+		.replace(/'/g, '&#39;');
+}
+function safeTabUrl(url) {
+	var value = String(url == null ? '' : url).replace(/^\s+/, '');
+	if (/^(javascript|data|vbscript):/i.test(value)) {
+		return 'about:blank';
+	}
+	return url == null ? '' : String(url);
+}
 var click = device.mobile() ? 'touchstart' : 'click';
 $(function() {
 	// 侧边栏操作按钮
@@ -188,16 +207,16 @@ $(function() {
 // 选项卡对象
 var Tab = {
 	addTab: function(title, url) {
-		var index = url.replace(/\./g, '_').replace(/\//g, '_').replace(/:/g, '_').replace(/\?/g, '_').replace(/,/g, '_').replace(/=/g, '_').replace(/&/g, '_');
+		var index = String(url == null ? '' : url).replace(/[^A-Za-z0-9_-]/g, '_');
 		// 如果存在选项卡，则激活，否则创建新选项卡
 		if ($('#tab_' + index).length == 0) {
 			// 添加选项卡
 			$('.content_tab li').removeClass('cur');
-            var tab = '<li id="tab_' + index +'" data-index="' + index + '" class="cur"><span class="waves-effect waves-light">' + title + '</span><i class="waves-effect waves-light zmdi zmdi-close" onclick="Tab.closeTab($(\'#tab_' + index +'\'));"></i></li>';
+            var tab = '<li id="tab_' + index +'" data-index="' + index + '" class="cur"><span class="waves-effect waves-light">' + escapeTabHtml(title) + '</span><i class="waves-effect waves-light zmdi zmdi-close" onclick="Tab.closeTab($(\'#tab_' + index +'\'));"></i></li>';
 			$('.content_tab>ul').append(tab);
 			// 添加iframe
 			$('.iframe').removeClass('cur');
-			var iframe = '<div id="iframe_' + index + '" class="iframe cur"><iframe class="tab_iframe" src="' + url + '" width="100%" frameborder="0" scrolling="auto" onload="changeFrameHeight(this)"></iframe></div>';
+			var iframe = '<div id="iframe_' + index + '" class="iframe cur"><iframe class="tab_iframe" src="' + escapeTabHtml(safeTabUrl(url)) + '" width="100%" frameborder="0" scrolling="auto" onload="changeFrameHeight(this)"></iframe></div>';
 			$('.content_main').append(iframe);
 			initScrollShow();
 			$('.content_tab>ul').animate({scrollLeft: document.getElementById('tabs').scrollWidth - document.getElementById('tabs').clientWidth}, 200, function() {
@@ -256,3 +275,7 @@ function fullPage() {
 		alert("当前浏览器不支持全屏 API，请更换至最新的 Chrome/Firefox/Safari 浏览器或通过 F11 快捷键进行操作。");
 	}
 }
+
+$(document).on('click', '.js-open-tab', function () {
+	Tab.addTab($(this).attr('data-title') || '', $(this).attr('data-url') || '');
+});
