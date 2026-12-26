@@ -18,12 +18,12 @@
 <div>
 	<form method="post">
 	<table border="1">
-		<input type="hidden" name="commentId" value="${comment.commentId}"/>
-		<tr><td>楼中楼编号：</td><td><input type="text" name="pid" value="${comment.pid}"/></td></tr>
-		<tr><td>所属系统：</td><td><input type="text" name="systemId" value="${comment.systemId}"/></td></tr>
-		<tr><td>文章编号：</td><td><input type="text" name="articleId" value="${comment.articleId}"/></td></tr>
-		<tr><td>用户编号：</td><td><input type="text" name="userId" value="${comment.userId}"/></td></tr>
-		<tr><td>评论内容：</td><td><input type="text" name="content" value="${comment.content}"/></td></tr>
+		<input type="hidden" name="commentId" value="${fn:escapeXml(comment.commentId)}"/>
+		<tr><td>楼中楼编号：</td><td><input type="text" name="pid" value="${fn:escapeXml(comment.pid)}"/></td></tr>
+		<tr><td>所属系统：</td><td><input type="text" name="systemId" value="${fn:escapeXml(comment.systemId)}"/></td></tr>
+		<tr><td>文章编号：</td><td><input type="text" name="articleId" value="${fn:escapeXml(comment.articleId)}"/></td></tr>
+		<tr><td>用户编号：</td><td><input type="text" name="userId" value="${fn:escapeXml(comment.userId)}"/></td></tr>
+		<tr><td>评论内容：</td><td><input type="text" name="content" value="${fn:escapeXml(comment.content)}"/></td></tr>
 		<tr>
 			<td>状态：</td>
 			<td>
@@ -34,8 +34,8 @@
 				</select>
 			</td>
 		</tr>
-		<tr><td>IP地址：</td><td><input type="text" name="ip" value="${comment.ip}"/></td></tr>
-		<tr><td>终端信息：</td><td><input type="text" name="agent" value="${comment.agent}"/></td></tr>
+		<tr><td>IP地址：</td><td><input type="text" name="ip" value="${fn:escapeXml(comment.ip)}"/></td></tr>
+		<tr><td>终端信息：</td><td><input type="text" name="agent" value="${fn:escapeXml(comment.agent)}"/></td></tr>
 		<tr><td></td><td><a href="${basePath}/manage/comment/list">取消</a>　<input type="submit" value="保存"/></td></tr>
 	</table>
 	</form>
