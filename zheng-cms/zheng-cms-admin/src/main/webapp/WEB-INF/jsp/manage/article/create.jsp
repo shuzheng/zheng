@@ -56,7 +56,7 @@
 						<select id="topicId" name="topicId" style="width: 100%">
 							<option value="0">所属专题</option>
 							<c:forEach var="cmsTopic" items="${cmsTopics}">
-								<option value="${cmsTopic.topicId}">${cmsTopic.title}</option>
+								<option value="${fn:escapeXml(cmsTopic.topicId)}">${fn:escapeXml(cmsTopic.title)}</option>
 							</c:forEach>
 						</select>
 					</div>
