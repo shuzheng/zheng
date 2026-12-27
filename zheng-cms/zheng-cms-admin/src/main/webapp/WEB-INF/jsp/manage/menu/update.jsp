@@ -10,15 +10,15 @@
 	<form id="updateForm" method="post">
 		<div class="form-group">
 			<label for="pid">上级</label>
-			<input id="pid" type="text" class="form-control" name="pid" maxlength="20" value="${menu.pid}">
+			<input id="pid" type="text" class="form-control" name="pid" maxlength="20" value="${fn:escapeXml(menu.pid)}">
 		</div>
 		<div class="form-group">
 			<label for="name">名称</label>
-			<input id="name" type="text" class="form-control" name="name" maxlength="20" value="${menu.name}">
+			<input id="name" type="text" class="form-control" name="name" maxlength="20" value="${fn:escapeXml(menu.name)}">
 		</div>
 		<div class="form-group">
 			<label for="url">链接</label>
-			<input id="url" type="text" class="form-control" name="url" maxlength="100" value="${menu.url}">
+			<input id="url" type="text" class="form-control" name="url" maxlength="100" value="${fn:escapeXml(menu.url)}">
 		</div>
 		<div class="form-group">
 			<select id="target" name="target" style="width: 100%">
