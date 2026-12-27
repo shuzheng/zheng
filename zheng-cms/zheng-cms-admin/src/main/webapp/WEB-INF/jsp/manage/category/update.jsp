@@ -10,31 +10,31 @@
 	<form id="updateForm" method="post">
 		<div class="form-group">
 			<label for="pid">上级</label>
-			<input id="pid" type="text" class="form-control" name="pid" maxlength="20" value="${category.pid}">
+			<input id="pid" type="text" class="form-control" name="pid" maxlength="20" value="${fn:escapeXml(category.pid)}">
 		</div>
 		<div class="form-group">
 			<label for="level">层深</label>
-			<input id="level" type="text" class="form-control" name="level" maxlength="5" value="${category.level}">
+			<input id="level" type="text" class="form-control" name="level" maxlength="5" value="${fn:escapeXml(category.level)}">
 		</div>
 		<div class="form-group">
 			<label for="systemId">所属系统</label>
-			<input id="systemId" type="text" class="form-control" name="systemId" value="${category.systemId}">
+			<input id="systemId" type="text" class="form-control" name="systemId" value="${fn:escapeXml(category.systemId)}">
 		</div>
 		<div class="form-group">
 			<label for="name">名称</label>
-			<input id="name" type="text" class="form-control" name="name" maxlength="20" value="${category.name}">
+			<input id="name" type="text" class="form-control" name="name" maxlength="20" value="${fn:escapeXml(category.name)}">
 		</div>
 		<div class="form-group">
 			<label for="alias">别名</label>
-			<input id="alias" type="text" class="form-control" name="alias" maxlength="20" value="${category.alias}">
+			<input id="alias" type="text" class="form-control" name="alias" maxlength="20" value="${fn:escapeXml(category.alias)}">
 		</div>
 		<div class="form-group">
 			<label for="description">描述</label>
-			<input id="description" type="text" class="form-control" name="description" maxlength="200" value="${category.description}">
+			<input id="description" type="text" class="form-control" name="description" maxlength="200" value="${fn:escapeXml(category.description)}">
 		</div>
 		<div class="form-group">
 			<label for="icon">图标</label>
-			<input id="icon" type="text" class="form-control" name="icon" maxlength="20" value="${category.icon}">
+			<input id="icon" type="text" class="form-control" name="icon" maxlength="20" value="${fn:escapeXml(category.icon)}">
 		</div>
 		<div class="radio">
 			<div class="radio radio-inline radio-info">
