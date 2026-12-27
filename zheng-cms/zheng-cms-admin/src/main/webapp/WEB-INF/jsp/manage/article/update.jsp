@@ -14,7 +14,7 @@
 				<div class="form-group">
 					<div class="fg-line">
 						<label for="title">标题</label>
-						<input id="title" type="text" class="form-control" name="title" maxlength="200" value="${article.title}">
+						<input id="title" type="text" class="form-control" name="title" maxlength="200" value="${fn:escapeXml(article.title)}">
 					</div>
 				</div>
 			</div>
@@ -22,7 +22,7 @@
 				<div class="form-group">
 					<div class="fg-line">
 						<label for="description">描述</label>
-						<input id="description" type="text" class="form-control" name="description" maxlength="500" value="${article.description}">
+						<input id="description" type="text" class="form-control" name="description" maxlength="500" value="${fn:escapeXml(article.description)}">
 					</div>
 				</div>
 			</div>
@@ -30,7 +30,7 @@
 				<div class="form-group">
 					<div class="fg-line">
 						<label for="author">作者</label>
-						<input id="author" type="text" class="form-control" name="author" maxlength="20" value="${article.author}">
+						<input id="author" type="text" class="form-control" name="author" maxlength="20" value="${fn:escapeXml(article.author)}">
 					</div>
 				</div>
 			</div>
@@ -38,7 +38,7 @@
 				<div class="form-group">
 					<div class="fg-line">
 						<label for="fromurl">来源</label>
-						<input id="fromurl" type="text" class="form-control" name="fromurl" maxlength="300" value="${article.fromurl}">
+						<input id="fromurl" type="text" class="form-control" name="fromurl" maxlength="300" value="${fn:escapeXml(article.fromurl)}">
 					</div>
 				</div>
 			</div>
@@ -46,7 +46,7 @@
 				<div class="form-group">
 					<div class="fg-line">
 						<label for="keywords">关键字</label>
-						<input id="keywords" type="text" class="form-control" name="keywords" maxlength="100" value="${article.keywords}">
+						<input id="keywords" type="text" class="form-control" name="keywords" maxlength="100" value="${fn:escapeXml(article.keywords)}">
 					</div>
 				</div>
 			</div>
@@ -56,7 +56,7 @@
 						<select id="topicId" name="topicId" style="width: 100%">
 							<option value="0">所属专题</option>
 							<c:forEach var="cmsTopic" items="${cmsTopics}">
-								<option value="${cmsTopic.topicId}" <c:if test="${article.topicId==cmsTopic.topicId}">selected</c:if>>${cmsTopic.title}</option>
+								<option value="${fn:escapeXml(cmsTopic.topicId)}" <c:if test="${article.topicId==cmsTopic.topicId}">selected</c:if>>${fn:escapeXml(cmsTopic.title)}</option>
 							</c:forEach>
 						</select>
 					</div>
@@ -66,7 +66,7 @@
 				<div class="form-group">
 					<div class="fg-line">
 						<label for="image">封面图</label>
-						<input id="image" type="text" class="form-control" name="image" maxlength="300" value="${article.image}">
+						<input id="image" type="text" class="form-control" name="image" maxlength="300" value="${fn:escapeXml(article.image)}">
 					</div>
 				</div>
 			</div>
@@ -74,7 +74,7 @@
 				<div class="form-group">
 					<div class="fg-line">
 						<label for="systemId">所属系统</label>
-						<input id="systemId" type="text" class="form-control" name="systemId" value="${article.systemId}">
+						<input id="systemId" type="text" class="form-control" name="systemId" value="${fn:escapeXml(article.systemId)}">
 					</div>
 				</div>
 			</div>
@@ -82,7 +82,7 @@
 				<div class="form-group">
 					<div class="fg-line">
 						<label for="content">内容</label>
-						<input id="content" type="text" class="form-control" name="content" value="${article.content}">
+						<input id="content" type="text" class="form-control" name="content" value="${fn:escapeXml(article.content)}">
 					</div>
 				</div>
 			</div>
