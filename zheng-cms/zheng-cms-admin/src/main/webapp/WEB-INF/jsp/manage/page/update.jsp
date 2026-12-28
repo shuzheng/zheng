@@ -10,27 +10,27 @@
 	<form id="updateForm" method="post">
 		<div class="form-group">
 			<label for="pid">上级</label>
-			<input id="pid" type="text" class="form-control" name="pid" value="${page.pid}">
+			<input id="pid" type="text" class="form-control" name="pid" value="${fn:escapeXml(page.pid)}">
 		</div>
 		<div class="form-group">
 			<label for="title">标题</label>
-			<input id="title" type="text" class="form-control" name="title" maxlength="20" value="${page.title}">
+			<input id="title" type="text" class="form-control" name="title" maxlength="20" value="${fn:escapeXml(page.title)}">
 		</div>
 		<div class="form-group">
 			<label for="alias">别名</label>
-			<input id="alias" type="text" class="form-control" name="alias" maxlength="20" value="${page.alias}">
+			<input id="alias" type="text" class="form-control" name="alias" maxlength="20" value="${fn:escapeXml(page.alias)}">
 		</div>
 		<div class="form-group">
 			<label for="keywords">关键字</label>
-			<input id="keywords" type="text" class="form-control" name="keywords" maxlength="100" value="${page.keywords}">
+			<input id="keywords" type="text" class="form-control" name="keywords" maxlength="100" value="${fn:escapeXml(page.keywords)}">
 		</div>
 		<div class="form-group">
 			<label for="description">描述</label>
-			<input id="description" type="text" class="form-control" name="description" maxlength="200" value="${page.description}">
+			<input id="description" type="text" class="form-control" name="description" maxlength="200" value="${fn:escapeXml(page.description)}">
 		</div>
 		<div class="form-group">
 			<label for="content">内容</label>
-			<input id="content" type="text" class="form-control" name="content" value="${page.content}">
+			<input id="content" type="text" class="form-control" name="content" value="${fn:escapeXml(page.content)}">
 		</div>
 		<div class="form-group text-right dialog-buttons">
 			<a class="waves-effect waves-button" href="javascript:;" onclick="createSubmit();">保存</a>
