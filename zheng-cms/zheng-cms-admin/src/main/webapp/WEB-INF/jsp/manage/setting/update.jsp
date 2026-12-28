@@ -10,11 +10,11 @@
 	<form id="updateForm" method="post">
 		<div class="form-group">
 			<label for="settingKey">键</label>
-			<input id="settingKey" type="text" class="form-control" name="settingKey" maxlength="10" value="${setting.settingKey}">
+			<input id="settingKey" type="text" class="form-control" name="settingKey" maxlength="10" value="${fn:escapeXml(setting.settingKey)}">
 		</div>
 		<div class="form-group">
 			<label for="settingValue">值</label>
-			<input id="settingValue" type="text" class="form-control" name="settingValue" maxlength="500" value="${setting.settingValue}">
+			<input id="settingValue" type="text" class="form-control" name="settingValue" maxlength="500" value="${fn:escapeXml(setting.settingValue)}">
 		</div>
 		<div class="form-group text-right dialog-buttons">
 			<a class="waves-effect waves-button" href="javascript:;" onclick="createSubmit();">保存</a>
