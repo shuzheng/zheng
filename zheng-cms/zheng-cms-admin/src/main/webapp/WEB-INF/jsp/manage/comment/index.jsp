@@ -72,6 +72,34 @@ function actionFormatter(value, row, index) {
 function timeFormatter(value , row, index) {
 	return new Date(value).toLocaleString();
 }
+// 编辑
+var updateDialog;
+function updateAction() {
+	var rows = $table.bootstrapTable('getSelections');
+	if (rows.length != 1) {
+		$.confirm({
+			title: false,
+			content: '请选择一条记录！',
+			autoClose: 'cancel|3000',
+			backgroundDismiss: true,
+			buttons: {
+				cancel: {
+					text: '取消',
+					btnClass: 'waves-effect waves-button'
+				}
+			}
+		});
+	} else {
+		updateDialog = $.dialog({
+			animationSpeed: 300,
+			title: '编辑评论',
+			content: 'url:${basePath}/manage/comment/update/' + rows[0].commentId,
+			onContentReady: function () {
+				initMaterialInput();
+			}
+		});
+	}
+}
 // 删除
 var deleteDialog;
 function deleteAction() {
