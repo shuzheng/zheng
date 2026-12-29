@@ -27,7 +27,7 @@
 				<select id="systemId" name="systemId">
 					<option value="0">请选择系统</option>
 					<c:forEach var="upmsSystem" items="${upmsSystems}">
-					<option value="${upmsSystem.systemId}" <c:if test="${permission.systemId==upmsSystem.systemId}">selected="selected"</c:if>>${upmsSystem.title}</option>
+					<option value="${fn:escapeXml(upmsSystem.systemId)}" <c:if test="${permission.systemId==upmsSystem.systemId}">selected="selected"</c:if>>${fn:escapeXml(upmsSystem.title)}</option>
 					</c:forEach>
 				</select>
 			</span>
@@ -39,19 +39,19 @@
 		</div>
 		<div class="form-group">
 			<label for="name">名称</label>
-			<input id="name" type="text" class="form-control" name="name" maxlength="20" value="${permission.name}">
+			<input id="name" type="text" class="form-control" name="name" maxlength="20" value="${fn:escapeXml(permission.name)}">
 		</div>
 		<div class="form-group type2 type3" hidden>
 			<label for="permissionValue">权限值</label>
-			<input id="permissionValue" type="text" class="form-control" name="permissionValue" maxlength="50" value="${permission.permissionValue}">
+			<input id="permissionValue" type="text" class="form-control" name="permissionValue" maxlength="50" value="${fn:escapeXml(permission.permissionValue)}">
 		</div>
 		<div class="form-group type2 type3" hidden>
 			<label for="uri">路径</label>
-			<input id="uri" type="text" class="form-control" name="uri" maxlength="100" value="${permission.uri}">
+			<input id="uri" type="text" class="form-control" name="uri" maxlength="100" value="${fn:escapeXml(permission.uri)}">
 		</div>
 		<div class="form-group type1 type3">
 			<label for="icon">图标</label>
-			<input id="icon" type="text" class="form-control" name="icon" maxlength="50" value="${permission.icon}">
+			<input id="icon" type="text" class="form-control" name="icon" maxlength="50" value="${fn:escapeXml(permission.icon)}">
 		</div>
 		<div class="radio">
 			<div class="radio radio-inline radio-success">
