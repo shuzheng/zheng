@@ -10,15 +10,15 @@
 	<form id="updateForm" method="post">
 		<div class="form-group">
 			<label for="name">名称</label>
-			<input id="name" type="text" class="form-control" name="name" maxlength="20" value="${role.name}">
+			<input id="name" type="text" class="form-control" name="name" maxlength="20" value="${fn:escapeXml(role.name)}">
 		</div>
 		<div class="form-group">
 			<label for="title">标题</label>
-			<input id="title" type="text" class="form-control" name="title" maxlength="20" value="${role.title}">
+			<input id="title" type="text" class="form-control" name="title" maxlength="20" value="${fn:escapeXml(role.title)}">
 		</div>
 		<div class="form-group">
 			<label for="description">描述</label>
-			<input id="description" type="text" class="form-control" name="description" maxlength="300" value="${role.description}">
+			<input id="description" type="text" class="form-control" name="description" maxlength="300" value="${fn:escapeXml(role.description)}">
 		</div>
 		<div class="form-group text-right dialog-buttons">
 			<a class="waves-effect waves-button" href="javascript:;" onclick="createSubmit();">保存</a>
