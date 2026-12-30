@@ -10,16 +10,16 @@
 	<form id="updateForm" method="post">
 		<div class="form-group">
 			<label for="username">帐号</label>
-			<input id="username" type="text" class="form-control" name="username" maxlength="20" value="${user.username}" readonly>
+			<input id="username" type="text" class="form-control" name="username" maxlength="20" value="${fn:escapeXml(user.username)}" readonly>
 		</div>
 		<div class="form-group">
 			<label for="realname">姓名</label>
-			<input id="realname" type="text" class="form-control" name="realname" maxlength="20" value="${user.realname}">
+			<input id="realname" type="text" class="form-control" name="realname" maxlength="20" value="${fn:escapeXml(user.realname)}">
 		</div>
 		<div class="row">
 			<div class="col-lg-8 form-group">
 				<label for="avatar">头像</label>
-				<input id="avatar" type="text" class="form-control" name="avatar" maxlength="150" value="${user.avatar}">
+				<input id="avatar" type="text" class="form-control" name="avatar" maxlength="150" value="${fn:escapeXml(user.avatar)}">
 			</div>
 			<div class="col-lg-4">
 				<div id="picker">上传头像</div>
@@ -27,11 +27,11 @@
 		</div>
 		<div class="form-group">
 			<label for="phone">电话</label>
-			<input id="phone" type="text" class="form-control" name="phone" maxlength="20" value="${user.phone}">
+			<input id="phone" type="text" class="form-control" name="phone" maxlength="20" value="${fn:escapeXml(user.phone)}">
 		</div>
 		<div class="form-group">
 			<label for="email">邮箱</label>
-			<input id="email" type="text" class="form-control" name="email" maxlength="50" value="${user.email}">
+			<input id="email" type="text" class="form-control" name="email" maxlength="50" value="${fn:escapeXml(user.email)}">
 		</div>
 		<div class="radio">
 			<div class="radio radio-inline radio-info">
