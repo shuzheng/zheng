@@ -11,7 +11,7 @@
 		<div class="form-group">
 			<select id="roleId" name="roleId" multiple="multiple" style="width: 100%">
 				<c:forEach var="upmsRole" items="${upmsRoles}">
-					<option value="${upmsRole.roleId}" <c:forEach var="upmsUserRole" items="${upmsUserRoles}"><c:if test="${upmsRole.roleId==upmsUserRole.roleId}">selected="selected"</c:if></c:forEach>>${upmsRole.title}</option>
+					<option value="${fn:escapeXml(upmsRole.roleId)}" <c:forEach var="upmsUserRole" items="${upmsUserRoles}"><c:if test="${upmsRole.roleId==upmsUserRole.roleId}">selected="selected"</c:if></c:forEach>>${fn:escapeXml(upmsRole.title)}</option>
 				</c:forEach>
 			</select>
 		</div>
